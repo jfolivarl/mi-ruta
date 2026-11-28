@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b1722">
-<title>Mi Ruta · Conquista Toulouse</title>
-<meta name="description" content="Mi Ruta: un juego para recorrer ciudades a pie en pareja (Toulouse, Zaragoza, Valladolid, León…), con niveles, misiones y álbum de fotos.">
+<title>Mi Ruta</title>
+<meta name="description" content="Mi Ruta: rutas a pie convertidas en juego (Zaragoza, Castellón, del Grao a Benicàssim, Valladolid, León, Toulouse, Lugano, Como, Tren Bernina y Milán), con niveles, retos, banderas y álbum de fotos.">
 <link rel="canonical" href="https://jfolivarl.github.io/mi-ruta/">
-<meta property="og:title" content="Mi Ruta · Conquista Toulouse">
-<meta property="og:description" content="Un juego de ruta a pie por Toulouse: niveles, misiones y álbum.">
+<meta property="og:title" content="Mi Ruta">
+<meta property="og:description" content="Rutas a pie convertidas en juego: niveles, retos, banderas y álbum de fotos.">
 <meta property="og:url" content="https://jfolivarl.github.io/mi-ruta/">
 <meta property="og:image" content="https://jfolivarl.github.io/mi-ruta/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;display=swap">
 <link rel="stylesheet" href="leaflet.css">
 <style>
-/* ====== MI RUTA · La Ruta Rosa · estilo JO ======
+/* ====== MI RUTA · estilos (modo oscuro, colores JO) ======
    Siempre oscuro, plano, sin degradados. Azul, turquesa y dorado.
    Círculos con borde dorado = niveles; su tamaño marca la importancia turística. */
 :root {
@@ -86,12 +86,9 @@ button, input { font: inherit; }
 /* Nosotros: punto azul llevando la bandera del logo */
 .yo, .yo-demo { position: relative; display: block; width: 40px; height: 44px; }
 .yo-punto { position: absolute; left: 3px; bottom: 1px; width: 18px; height: 18px; border-radius: 50%; background: var(--punto); border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(11, 23, 34, .5); }
-.yo-cono { position: absolute; left: -36px; top: -14px; width: 96px; height: 96px; display: none; transform: rotate(var(--rumbo, 0deg)); transform-origin: 50% 50%; transition: transform .15s linear; pointer-events: none; }
+.yo-cono { position: absolute; left: -63px; top: -41px; width: 150px; height: 150px; display: none; transform: rotate(var(--rumbo, 0deg)); transform-origin: 50% 50%; transition: transform .15s linear; pointer-events: none; }
 .yo.con-rumbo .yo-cono { display: block; }
-.yo-cono path { fill: none; stroke-linecap: round; }
-.cono-linea { stroke: url(#cono-l); stroke-width: 4; }
-.cono-arco { stroke: #2F8CFF; stroke-width: 4.5; }
-.cono-arco2 { stroke: #2F8CFF; stroke-width: 3; opacity: .45; }
+.cono-haz { fill: url(#cono-g); }
 .yo-bandera { position: absolute; left: 3px; top: 0; width: 26px; height: 34px; overflow: visible; }
 .yo-bandera .mastil { stroke: var(--bandera); stroke-width: 2.4; stroke-linecap: round; fill: none; }
 .yo-bandera .pomo, .yo-bandera .tela { fill: var(--bandera); }
@@ -146,6 +143,12 @@ button, input { font: inherit; }
 .reloj-c { display: grid; min-width: 0; }
 .reloj time { font-size: 24px; font-weight: 300; color: var(--dorado); line-height: 1.15; font-variant-numeric: tabular-nums; }
 #reloj-t { font-size: 12px; line-height: 1.35; }
+.rl-fila { display: flex; align-items: center; gap: 8px; }
+.rl-tag { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--dorado); color: var(--dorado); font-size: 11px; line-height: 1.4; white-space: nowrap; }
+.rl-tag[hidden] { display: none; }
+.panel-izq .ampliar { background: var(--head); min-height: 32px; padding: 4px 11px; font-size: 12px; }
+.mapa-completo .mapa-zona { position: fixed; inset: 0; z-index: 60; }
+.mapa-completo .hud, .mapa-completo #niveles { visibility: hidden; }
 .herr { position: absolute; z-index: 1000; top: 10px; right: 10px; display: grid; gap: 6px; justify-items: end; }
 .herr .pill { background: var(--head); min-height: 40px; padding: 6px 13px; font-size: 13px; }
 .herr .pill[aria-pressed="true"] { background: var(--acento); }
@@ -222,6 +225,8 @@ button, input { font: inherit; }
 .res-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .res-reloj { display: flex; align-items: center; gap: 14px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
 .res-reloj svg { width: 64px; height: 64px; flex: none; transform: rotate(-90deg); }
+.res-total { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.res-total strong { color: var(--dorado); font-weight: 500; }
 .res-reloj time { font-size: 30px; font-weight: 300; color: var(--dorado); font-variant-numeric: tabular-nums; }
 .xp.grande { height: 8px; }
 .itin { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -272,7 +277,6 @@ span.insignia { cursor: default; }
 .rutas-cab .sub { font-size: 15px; }
 .banderita { width: 22px; height: 15px; border-radius: 2px; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.3); }
 .filtro-pais .pill { display: inline-flex; align-items: center; gap: 7px; }
-.dias-t { width: 100%; color: var(--muted); font-size: 14px; }
 .filtro-pais { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .filtro-t { color: var(--muted); font-size: 14px; margin-right: 2px; }
 .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; align-items: start; }
@@ -299,7 +303,6 @@ span.insignia { cursor: default; }
 .como { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .como li { display: flex; align-items: center; gap: 12px; }
 .equipo { display: grid; gap: 10px; }
-.jugadores { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px; }
 .jug { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
 .equipo input { min-height: 46px; padding: 8px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; color: var(--titulo); font-size: 16px; }
 .equipo button { grid-column: 1 / -1; }
@@ -320,6 +323,23 @@ span.insignia { cursor: default; }
 /* Navegación a pie (Llévame / Sígueme) */
 .nav { position: absolute; z-index: 1001; left: 10px; right: 10px; bottom: 30px; display: flex; align-items: stretch; gap: 8px; padding: 8px; background: var(--head); border: 1.5px solid var(--turquesa); border-radius: 22px; }
 .nav[hidden] { display: none; }
+.nueva-aqui { position: absolute; left: 0; top: 0; display: block; }
+.nueva-pin { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--dorado); border: 2px solid var(--head); }
+.nueva-t { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; white-space: nowrap; border-radius: 999px; background: var(--acento); color: #fff; font: 500 13px/1 Roboto, sans-serif; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); cursor: pointer; }
+.nueva-t .i { width: 16px; height: 16px; }
+.nav { flex-wrap: wrap; }
+.nav-lista { flex-basis: 100%; max-height: 42vh; overflow-y: auto; border-top: 1px solid var(--line); padding: 10px 4px 4px; display: grid; gap: 10px; }
+.nav-lista[hidden] { display: none; }
+.nav-lista-t { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.nav-lista-t .i { color: var(--dorado); }
+.nav-lista ol { list-style: none; display: grid; gap: 8px; }
+.nav-lista li { display: flex; align-items: center; gap: 10px; color: var(--texto); }
+.nav-lista li > span:last-child { display: grid; }
+.nav-lista strong { font-weight: 500; font-size: 14px; line-height: 1.3; }
+.nav-lista small { color: var(--muted); font-size: 12px; }
+.nav-lista li.ya strong { color: var(--turquesa-txt); }
+.nav-mini { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+.nav-mini svg { width: 22px; height: 22px; fill: none; stroke: var(--titulo); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .nav-cuerpo { flex: 1; display: flex; align-items: center; gap: 12px; padding: 0; background: none; border: 0; color: var(--titulo); text-align: left; cursor: pointer; }
 .nav-flecha { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: 18px; background: var(--acento); transition: transform .4s ease; }
 .nav-flecha svg { width: 44px; height: 44px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -328,6 +348,18 @@ span.insignia { cursor: default; }
 #nav-s { font-size: 15px; color: var(--turquesa-txt); line-height: 1.3; }
 #nav-d { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nav-x { align-self: center; }
+.elige { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+.elige legend { width: 100%; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
+.elige .pill { position: relative; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.elige input { position: absolute; opacity: 0; pointer-events: none; }
+.elige .pill:has(input:checked) { background: var(--acento); border-color: var(--acento); color: #fff; }
+.elige .pill:has(input:focus-visible) { outline: 2px solid var(--turquesa-txt); outline-offset: 2px; }
+.importancia .mk { position: static; flex: none; margin: 0; }
+.importancia .mk.n1 { width: 14px; height: 14px; }
+.importancia .mk.n2 { width: 20px; height: 20px; }
+.importancia .mk.n3 { width: 26px; height: 26px; }
+.nota.libre { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--texto); }
+.nota.libre .i { flex: none; margin-top: 2px; color: var(--dorado); }
 .navegando .norte-caja { bottom: 124px; }
 .navegando .m-logo { bottom: 124px; }
 .navegando .aviso-hotel { bottom: 124px; }
@@ -393,6 +425,9 @@ span.insignia { cursor: default; }
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M12 3l6 17-6-4-6 4z"/></symbol>
   <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-puzle" viewBox="0 0 24 24"><path d="M5 8h3.5a2.5 2.5 0 1 1 5 0H17v3.5a2.5 2.5 0 1 1 0 5V20h-3.5a2.5 2.5 0 1 0-5 0H5v-3.5a2.5 2.5 0 1 0 0-5z"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
+  <symbol id="i-ampliar" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
   <symbol id="i-ruta" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></symbol>
   <symbol id="i-capas" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></symbol>
   <symbol id="i-reloj-arena" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 10 6 10 9s-10 4-10 9M17 3c0 5-10 6-10 9s10 4 10 9"/></symbol>
@@ -419,7 +454,7 @@ span.insignia { cursor: default; }
   <button type="button" class="logo-btn" id="b-logo" aria-label="Mis rutas"><img class="logo" src="logo.png" width="52" height="52" alt="Logo de Mi Ruta"></button>
   <div class="hud-centro">
     <h1 class="marca">Mi Ruta</h1>
-    <p class="hud-linea"><span id="hud-equipo">Conquista Toulouse</span> · <strong id="hud-rango">Turistas</strong></p>
+    <p class="hud-linea"><span id="hud-ruta">Mi Ruta</span> · <strong id="hud-rango">Turistas</strong></p>
     <div class="xp"><span id="hud-barra"></span></div>
     <p class="hud-xp" id="hud-xp">0 XP</p>
   </div>
@@ -431,7 +466,8 @@ span.insignia { cursor: default; }
   <div id="mapa" aria-label="Mapa del juego"></div>
   <button type="button" class="m-logo" id="m-logo" aria-label="Ver toda la ruta"><img src="logo.png" width="72" height="72" alt=""></button>
   <div class="panel-izq">
-    <button type="button" class="reloj" data-hoja="resumen" aria-label="Resumen: cómo vais"><svg class="reloj-svg" viewBox="0 0 40 40" aria-hidden="true"><circle class="fondo" cx="20" cy="20" r="15.9"/><circle class="arco" id="reloj-anillo" cx="20" cy="20" r="15.9" pathLength="100"/></svg><span class="reloj-c"><time id="reloj-h">--:--</time><span id="reloj-t"></span></span></button>
+    <button type="button" class="reloj" data-hoja="resumen" aria-label="Resumen: cómo vais"><svg class="reloj-svg" viewBox="0 0 40 40" aria-hidden="true"><circle class="fondo" cx="20" cy="20" r="15.9"/><circle class="arco" id="reloj-anillo" cx="20" cy="20" r="15.9" pathLength="100"/></svg><span class="reloj-c"><span class="rl-fila"><time id="reloj-h">--:--</time><span class="rl-tag" id="reloj-tag" hidden>Con retraso</span></span><span id="reloj-t"></span></span></button>
+    <button type="button" class="pill ampliar" id="b-ampliar" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-ampliar"/></svg><span>Ampliar</span></button>
   </div>
   <div class="herr">
     <button type="button" class="pill" id="b-ruta"><svg class="i" aria-hidden="true"><use href="#i-ruta"/></svg>Ruta</button>
@@ -440,14 +476,15 @@ span.insignia { cursor: default; }
   </div>
   <div class="menu-capas" id="menu-capas" hidden></div>
   <section class="nav" id="nav" hidden aria-live="polite" aria-label="Navegación a pie">
-    <button type="button" class="nav-cuerpo" id="nav-abrir">
+    <button type="button" class="nav-cuerpo" id="nav-abrir" aria-expanded="false" aria-controls="nav-lista">
       <span class="nav-flecha" id="nav-flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><use id="nav-icono" href="#m-recto"/></svg></span>
       <span class="nav-txt"><strong id="nav-t">Buscando GPS…</strong><span id="nav-s"></span><small id="nav-d"></small></span>
     </button>
     <button type="button" class="redondo nav-x" id="nav-x" aria-label="Terminar navegación"><svg class="i" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+    <div class="nav-lista" id="nav-lista" hidden></div>
   </section>
   <div class="norte-caja">
-    <button type="button" class="norte" id="norte" aria-label="Norte arriba"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="aguja-n" d="M20 3l4 6h-8z"/><text x="20" y="28">N</text></svg></button>
+    <button type="button" class="norte" id="norte" aria-label="Norte arriba y a vuestra posición"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="aguja-n" d="M20 3l4 6h-8z"/><text x="20" y="28">N</text></svg></button>
   </div>
   <div class="mapa-pie"><div id="mapa-escala"></div><div id="mapa-creditos"></div></div>
   <p class="aviso-hotel" id="aviso-hotel" hidden><span id="aviso-hotel-t">Toca el mapa donde está el hotel</span> · <button type="button" class="enlace" id="b-cancelar">Cancelar</button></p>
@@ -472,18 +509,18 @@ span.insignia { cursor: default; }
   <div class="portada-caja">
     <div class="portada-ilu" id="portada-ilu"></div>
     <img class="portada-logo" src="logo.png" width="112" height="112" alt="Logo de Mi Ruta">
-    <p class="fecha" id="portada-fecha">Sábado 21 de noviembre · Toulouse</p>
-    <h1 id="portada-t">Conquista Toulouse</h1>
-    <p class="sub" id="portada-sub">Vuestro itinerario de hoy convertido en juego. Elegid la ruta completa o la exprés. Concierto a las 20:00.</p>
+    <p class="fecha" id="portada-fecha"></p>
+    <h1 id="portada-t">Mi Ruta</h1>
+    <p class="sub" id="portada-sub"></p>
     <ul class="como">
       <li><span class="yo-demo"><svg class="yo-bandera" viewBox="0 0 26 34" aria-hidden="true"><path class="mastil" d="M9 31V5"/><circle class="pomo" cx="9" cy="4" r="2.4"/><path class="tela" d="M10.5 6.5L24 11.5 10.5 16.5z"/></svg><span class="yo-punto"></span></span>El punto azul que se mueve sois vosotros llevando la bandera. Al entrar en el círculo de cada parada se pone OK.</li>
       <li><span class="mk n2 ruta"><svg class="i" aria-hidden="true"><use href="#i-camara"/></svg></span>En cada una, un reto rápido: una foto divertida o probar algo.</li>
-      <li><span class="mk n3 ruta">3</span><span>Los círculos grandes son las prioridades <span id="portada-pdf">del PDF</span>.</span></li>
+      <li><span class="mk n3 ruta">3</span>Los círculos grandes son las paradas imprescindibles.</li>
       <li><span class="mk n2 ok"><svg class="i" aria-hidden="true"><use href="#i-bandera"/></svg></span>Al hacer el reto, plantáis vuestra bandera y coronáis el nivel.</li>
+      <li><span class="mk n2 ruta"><svg class="i" aria-hidden="true"><use href="#i-trofeo"/></svg></span>En el trofeo de arriba veis todos los logros que habéis conseguido.</li>
     </ul>
     <div id="portada-modos"></div>
     <form class="equipo" id="form-portada">
-      <div class="jugadores" id="jugadores"></div>
       <button type="submit" class="pill activa grande">Empezar aventura</button>
     </form>
   </div>
@@ -496,26 +533,25 @@ span.insignia { cursor: default; }
 
 <script src="leaflet.js"></script>
 <script>
-/* ====== RUTA DE MAÑANA · Toulouse en pareja (solo lo del PDF) ======
-   nivel: 3 imprescindible (prioridad del PDF) · 2 recomendado · 1 si da tiempo */
+/* ====== RUTA · Toulouse en pareja ======
+   nivel: 3 imprescindible · 2 recomendado · 1 si da tiempo */
 var TOULOUSE = {
   id: 'toulouse-pareja',
-  titulo: 'Toulouse en pareja',
+  titulo: 'Toulouse a pie',
   juego: 'Conquista Toulouse',
   ciudad: 'Toulouse',
-  fecha: '2026-11-21',
-  fechaTexto: 'Sábado 21 de noviembre',
+  fecha: null,
+  fechaTexto: 'Cuando queráis',
   inicio: '11:00',
   fin: '18:00',
-  nota: 'Concierto a las 20:00',
+  nota: 'Por la noche, Toulouse iluminada',
   idea: 'Un recorrido a pie por el centro histórico, con patrimonio, gastronomía francesa y rincones con encanto. Ritmo tranquilo.',
   centro: [43.6025, 1.4420],
-  epilogo: { hora: '20:00', titulo: 'Concierto', texto: 'Que disfrutéis de Toulouse, de la buena comida y, sobre todo, del concierto. Bon voyage!' },
+  epilogo: { hora: '20:00', titulo: 'Noche en Toulouse', ahora: '¡A disfrutar de la noche!', texto: 'Cena, un concierto o un paseo por la ciudad iluminada: Toulouse de noche está muy animada. Bon voyage!' },
   consejos: [
     'Llevad calzado cómodo: el recorrido está pensado para hacerse caminando.',
     'Comprobad los horarios de la basílica, el Capitole, el mercado y el Couvent des Jacobins: pueden variar según el día.',
-    'Si vais justos de tiempo, priorizad Saint-Sernin, Capitole, Jacobins y el paseo por el Garona (los círculos grandes).',
-    'Como profesionales del turismo, fijaos en la oferta gastronómica, los espacios de eventos y los establecimientos con encanto.'
+    'Si vais justos de tiempo, priorizad Saint-Sernin, Capitole, Jacobins y el paseo por el Garona (los círculos grandes).'
   ],
   paradas: [
     { id: 'desayuno', hora: '10:00', nombre: 'Desayuno', tipo: 'comida', nivel: 2, dur: '45 min',
@@ -537,7 +573,7 @@ var TOULOUSE = {
     { id: 'cafe', hora: '17:00', nombre: 'Café, dulce y paseo final', tipo: 'comida', nivel: 1, lat: 43.59990, lng: 1.44150, dur: '1 h',
       texto: 'Tomad algo sin prisa y buscad las violetas de Toulouse: caramelos y dulces de violeta, uno de los símbolos de la ciudad.' },
     { id: 'hotel', hora: '18:00', nombre: 'Regreso al hotel', tipo: 'hotel', nivel: 1, dur: '',
-      texto: 'Tiempo para descansar, cambiaros y prepararos tranquilamente para el concierto de las 20:00.' }
+      texto: 'Tiempo para descansar, cambiaros y prepararos tranquilamente para la noche.' }
   ],
   comidas: [
     { id: 'emile', nombre: 'Restaurant Émile', zona: 'Place Saint-Georges', lat: 43.60010, lng: 1.44830,
@@ -551,7 +587,7 @@ var TOULOUSE = {
 
 /* ====== EL JUEGO ======
    En cada nivel: llegar al sitio y hacer un reto rápido.
-   expres: hora del nivel en la ruta exprés (solo las prioridades del PDF). */
+   expres: hora del nivel en la ruta exprés (solo las paradas imprescindibles). */
 var JUEGO = {
   desayuno: { insignia: 'Buenos días', expres: '10:00', reto: 'Foto del primer café (o croissant) del día.' },
   'saint-sernin': { insignia: 'Peregrinos', expres: '11:00', reto: 'Foto «sujetando» el campanario con la mano, jugando con la perspectiva.' },
@@ -562,7 +598,7 @@ var JUEGO = {
   assezat: { insignia: 'Les Carmes', reto: 'Entrad en la tienda más curiosa que encontréis en Les Carmes.' },
   daurade: { insignia: 'Garona', expres: '14:40', reto: 'Foto juntos con el Garona y el Pont Neuf detrás.' },
   cafe: { insignia: 'Violetas', reto: 'Probad un caramelo o dulce de violeta.' },
-  hotel: { insignia: 'Listos', expres: '15:30', reto: 'Foto arreglados para el concierto.' }
+  hotel: { insignia: 'Listos', expres: '15:30', reto: 'Foto arreglados para salir por la noche.' }
 };
 var RANGOS = [[0, 'Turistas'], [150, 'Paseantes'], [300, 'Exploradores'], [450, 'Toulousains'], [600, 'Leyendas rosas']];
 
@@ -572,23 +608,27 @@ var RANGOS = [[0, 'Turistas'], [150, 'Paseantes'], [300, 'Exploradores'], [450, 
 var CATALOGO = [
   { id: 'zaragoza', lista: true, pais: ['España'], nombre: 'Conquista Zaragoza', lugares: ['Zaragoza'], desde: '', hasta: '', fechas: 'Cuando queráis · un día a pie', ilu: 'za-portada',
     texto: 'Un día a pie por Zaragoza: el Pilar y el Ebro, la Seo, el tapeo de El Tubo y la Aljafería. Por la noche, el Pilar iluminado.' },
-  { id: 'toulouse-pareja', lista: true, pais: ['Francia'], nombre: 'Conquista Toulouse', lugares: ['Toulouse'], desde: '2026-11-21', hasta: '2026-11-21', fechas: 'Sábado 21 de noviembre de 2026', ilu: 'portada',
-    texto: 'Un día a pie por el centro histórico: Saint-Sernin, el Capitole, los Jacobins y el Garona. Concierto a las 20:00.' },
+  { id: 'castellon', lista: true, pais: ['España'], nombre: 'Conquista Castellón', lugares: ['Castellón', 'El Grao'], desde: '', hasta: '', fechas: 'Cuando queráis · un día del centro al mar', ilu: 'cs-portada',
+    texto: 'Por la mañana, el Parque Ribalta, la Plaza Mayor, el Fadrí y el Mercado Central. Después, al mar: el puerto, un arroz en el Grao y la playa del Pinar con el Planetario.' },
+  { id: 'grao-benicassim', lista: true, pais: ['España'], nombre: 'Del Grao a Benicàssim', lugares: ['El Grao', 'Benicàssim'], desde: '', hasta: '', fechas: 'Cuando queráis · a pie o en bici junto al mar', ilu: 'gb-portada',
+    texto: 'Unos 11 km junto al mar: el puerto del Grao, el Planetario, las playas, el Pirulí, la Torre de Sant Vicent, las villas de Benicàssim y la bodega Carmelitano.' },
   { id: 'valladolid', lista: true, pais: ['España'], nombre: 'Conquista Valladolid', lugares: ['Valladolid'], desde: '', hasta: '', fechas: 'Cuando queráis · ruta corta', ilu: 'va-portada',
     texto: 'Una mañana y un rato de tarde: la Plaza Mayor, San Pablo, la catedral, pinchos premiados y los pavos reales del Campo Grande.' },
   { id: 'leon', lista: true, pais: ['España'], nombre: 'Conquista León', lugares: ['León'], desde: '', hasta: '', fechas: 'Cuando queráis · ruta corta', ilu: 'le-portada',
     texto: 'La catedral de las vidrieras, Casa Botines de Gaudí, San Isidoro, tapeo en el Barrio Húmedo y San Marcos junto al río.' },
-  { id: 'lugano', lista: true, pais: ['Suiza'], nombre: 'Conquista Lugano', lugares: ['Lugano'], desde: '2026-12-28', hasta: '2026-12-28', fechas: 'Lunes 28 de diciembre de 2026 · por la mañana', ilu: 'n28-ciani',
+  { id: 'toulouse-pareja', lista: true, pais: ['Francia'], nombre: 'Conquista Toulouse', lugares: ['Toulouse'], desde: '', hasta: '', fechas: 'Cuando queráis · un día a pie', ilu: 'portada',
+    texto: 'Un día a pie por el centro histórico: Saint-Sernin, el Capitole, los Jacobins y el Garona. Por la noche, la ciudad iluminada.' },
+  { id: 'lugano', lista: true, pais: ['Suiza'], nombre: 'Conquista Lugano', lugares: ['Lugano'], desde: '', hasta: '', fechas: 'Cuando queráis · por la mañana, mejor en Navidad', ilu: 'n28-ciani',
     texto: 'Lugano en Navidad: el Ayuntamiento y su gran árbol, los mercadillos, el lago, la puerta del Parco Ciani y el funicular del Monte Brè.' },
-  { id: 'como', lista: true, pais: ['Italia'], nombre: 'Conquista Como', lugares: ['Como'], desde: '2026-12-28', hasta: '2026-12-28', fechas: 'Lunes 28 de diciembre de 2026 · por la tarde', ilu: 'n28-balocchi',
+  { id: 'como', lista: true, pais: ['Italia'], nombre: 'Conquista Como', lugares: ['Como'], desde: '', hasta: '', fechas: 'Cuando queráis · por la tarde, mejor en Navidad', ilu: 'n28-balocchi',
     texto: 'Una tarde corta en Como: el Duomo, la Città dei Balocchi con sus luces de Navidad y el lago iluminado.' },
-  { id: 'bernina', lista: true, pais: ['Suiza'], nombre: 'Tren Bernina', lugares: ['St. Moritz', 'Bernina Express', 'Tirano'], desde: '2026-12-29', hasta: '2026-12-29', fechas: 'Martes 29 de diciembre de 2026', ilu: 'nav-portada',
+  { id: 'bernina', lista: true, pais: ['Suiza'], nombre: 'Tren Bernina', lugares: ['St. Moritz', 'Bernina Express', 'Tirano'], desde: '', hasta: '', fechas: 'Cuando queráis · un día de tren', ilu: 'nav-portada',
     texto: 'St. Moritz y su lago helado, y el Bernina Express de los glaciares a las palmeras: Morteratsch, Montebello, Lago Bianco, Alp Grüm y Tirano.' },
-  { id: 'milan', lista: true, pais: ['Italia'], nombre: 'Conquista Milán', lugares: ['Milán', 'Navigli'], desde: '2026-12-30', hasta: '2026-12-30', fechas: 'Miércoles 30 de diciembre de 2026', ilu: 'n30-navigli',
-    texto: 'El Duomo, la Galleria, la Scala y el Camparino, comida milanesa y Aperol al atardecer en los Navigli. ¡Nos vemos en 2027!' }
+  { id: 'milan', lista: true, pais: ['Italia'], nombre: 'Conquista Milán', lugares: ['Milán', 'Navigli'], desde: '', hasta: '', fechas: 'Cuando queráis · un día a pie', ilu: 'n30-navigli',
+    texto: 'El Duomo, la Galleria, la Scala y el Camparino, comida milanesa y Aperol al atardecer en los Navigli. ¡Hasta el próximo viaje!' }
 ];
 
-/* ====== ILUSTRACIONES (SVG propias, estilo videojuego plano) ====== */
+/* ====== ILUSTRACIONES · Toulouse y comunes (SVG propias, estilo plano) ====== */
 var ILU = (function () {
   var C = { cielo: '#13263a', noche: '#0b1722', suelo: '#0f1e2d', lad: '#c99a4e', lad2: '#a87a35', lad3: '#8C6D24', oro: '#D6AD55', tq: '#1DA0AB', tq2: '#14808A', bl: '#e8eef4', gr: '#9fb0c0', vi: '#a98bdb' };
   var marco = function (dentro, fondo) {
@@ -678,26 +718,6 @@ var ILU = (function () {
       '<ellipse cx="100" cy="86" rx="28" ry="5" fill="' + C.lad3 + '"/><g fill="none" stroke="' + C.bl + '" stroke-width="2" opacity=".6" stroke-linecap="round"><path d="M90 70c-5-7 5-10 0-18"/><path d="M106 68c-5-7 5-10 0-18"/></g>' +
       '<path d="M170 116c4-26 26-38 52-36s40 20 40 36z" fill="' + C.lad + '"/><g fill="none" stroke="' + C.lad3 + '" stroke-width="3" stroke-linecap="round"><path d="M196 84l-6 30M216 80l-2 34M236 84l6 30"/></g>';
   };
-  var leon = function () {
-    var v = '';
-    for (var k = 0; k < 6; k++) v += '<rect x="' + (128 + k * 11) + '" y="100" width="6" height="30" rx="3" fill="' + C.tq + '" opacity=".8"/>';
-    return '<rect y="140" width="320" height="40" fill="' + C.suelo + '"/><path d="M0 142c60-14 120-14 180-4s100 8 140-2v44H0z" fill="' + C.lad3 + '" opacity=".6"/>' +
-      '<rect x="110" y="70" width="100" height="72" fill="' + C.lad + '"/><path d="M106 72l54-26 54 26z" fill="' + C.lad2 + '"/>' +
-      '<rect x="82" y="40" width="30" height="102" fill="' + C.lad2 + '"/><path d="M80 42l17-30 17 30z" fill="' + C.lad3 + '"/>' +
-      '<rect x="208" y="40" width="30" height="102" fill="' + C.lad2 + '"/><path d="M206 42l17-30 17 30z" fill="' + C.lad3 + '"/>' +
-      '<circle cx="160" cy="84" r="13" fill="' + C.noche + '"/><circle cx="160" cy="84" r="9" fill="none" stroke="' + C.oro + '" stroke-width="2"/><path d="M160 75v18M151 84h18" stroke="' + C.oro + '" stroke-width="1.5"/>' + v +
-      arcos(88, 60, 2, 7, 18, 11, C.noche) + arcos(214, 60, 2, 7, 18, 11, C.noche) + '<path d="M150 142v-18a10 10 0 0 1 20 0v18z" fill="' + C.noche + '"/>';
-  };
-  var alpes = function () {
-    var arc = '';
-    for (var k = 0; k < 7; k++) arc += '<path d="M' + (20 + k * 40) + ' 150v-14a16 16 0 0 1 32 0v14z" fill="' + C.cielo + '"/>';
-    return '<path d="M0 120L60 50l40 40 50-70 60 80 40-40 70 60v40H0z" fill="' + C.lad3 + '"/>' +
-      '<path d="M40 74l20-24 14 14zM130 48l20-28 22 30-12-6-10 8zM236 88l14-18 18 16z" fill="' + C.bl + '"/>' +
-      '<rect y="150" width="320" height="30" fill="' + C.tq2 + '"/><path d="M0 162h320" stroke="' + C.tq + '" stroke-width="2" stroke-dasharray="18 14" opacity=".6"/>' +
-      '<rect x="0" y="116" width="320" height="10" fill="' + C.lad2 + '"/><rect x="0" y="126" width="320" height="24" fill="' + C.lad2 + '"/>' + arc +
-      '<g transform="translate(70 96)"><rect width="56" height="20" rx="4" fill="#c0392b"/><rect x="60" width="56" height="20" rx="4" fill="#c0392b"/><rect x="120" width="56" height="20" rx="4" fill="#c0392b"/>' +
-      '<g fill="' + C.bl + '" opacity=".9"><rect x="6" y="4" width="12" height="7" rx="1"/><rect x="22" y="4" width="12" height="7" rx="1"/><rect x="38" y="4" width="12" height="7" rx="1"/><rect x="66" y="4" width="12" height="7" rx="1"/><rect x="82" y="4" width="12" height="7" rx="1"/><rect x="98" y="4" width="12" height="7" rx="1"/><rect x="126" y="4" width="12" height="7" rx="1"/><rect x="142" y="4" width="12" height="7" rx="1"/><rect x="158" y="4" width="12" height="7" rx="1"/></g></g>';
-  };
   var extra = function () {
     return '<rect y="140" width="320" height="40" fill="' + C.suelo + '"/><path d="M0 146c80-12 160-12 320 0v34H0z" fill="' + C.tq2 + '" opacity=".5"/>' +
       '<ellipse cx="160" cy="146" rx="46" ry="8" fill="none" stroke="#FEBF04" stroke-width="3"/><rect x="157" y="40" width="6" height="106" rx="3" fill="#FEBF04"/><circle cx="160" cy="36" r="8" fill="#FEBF04"/>' +
@@ -729,10 +749,10 @@ var ILU = (function () {
   return {
     desayuno: marco(desayuno()), 'saint-sernin': marco(sernin()), capitole: marco(capitole()), 'victor-hugo': marco(mercado()), comida: marco(comida()),
     jacobins: marco(jacobins()), assezat: marco(assezat()), daurade: marco(pontneuf()), cafe: marco(violetas()),
-    hotel: marco(hotel(), C.noche), final: marco(concierto(), C.noche), portada: marco(portada()), leon: marco(leon()), extra: marco(extra()), alpes: marco(alpes())
+    hotel: marco(hotel(), C.noche), final: marco(concierto(), C.noche), portada: marco(portada()), extra: marco(extra())
   };
 })();
-/* ====== ILUSTRACIONES DE ZARAGOZA (mismo estilo que Toulouse) ====== */
+/* ====== ILUSTRACIONES · Zaragoza ====== */
 (function () {
   var C = { cielo: '#13263a', noche: '#0b1722', suelo: '#0f1e2d', lad: '#c99a4e', lad2: '#a87a35', lad3: '#8C6D24', oro: '#D6AD55', tq: '#1DA0AB', tq2: '#14808A', bl: '#e8eef4', gr: '#9fb0c0', rojo: '#c0392b', verde: '#2f8a5b', choco: '#4a2a17' };
   var marco = function (dentro, fondo) {
@@ -881,7 +901,7 @@ var ILU = (function () {
   ILU['za-portada'] = marco(portada());
 })();
 
-/* ====== RUTA POR ZARAGOZA · un día a pie por el centro ======
+/* ====== RUTA · Zaragoza (un día a pie por el centro) ======
    Sin fecha fija: se juega el día que elijáis, con la hora real.
    nivel: 3 imprescindible · 2 recomendado · 1 si da tiempo */
 var ZARAGOZA = {
@@ -952,7 +972,7 @@ Object.assign(JUEGO, {
 TOULOUSE.pais = 'Francia';
 TOULOUSE.finExpres = '15:30';
 var RUTAS = { 'toulouse-pareja': TOULOUSE, zaragoza: ZARAGOZA };
-/* ====== ILUSTRACIONES DE VALLADOLID Y LEÓN (mismo estilo que Toulouse) ====== */
+/* ====== ILUSTRACIONES · Valladolid y León ====== */
 (function () {
   var C = { cielo: '#13263a', noche: '#0b1722', suelo: '#0f1e2d', lad: '#c99a4e', lad2: '#a87a35', lad3: '#8C6D24', oro: '#D6AD55', tq: '#1DA0AB', tq2: '#14808A', bl: '#e8eef4', gr: '#9fb0c0', rojo: '#b5523b', rojo2: '#93402d', vino: '#7a1f3d', verde: '#2f8a5b', azul: '#3b6fd1', vi: '#a98bdb', yema: '#FEBF04', choco: '#4a2a17', piedra: '#d8cfb8', piedra2: '#b9ae93' };
   var marco = function (dentro, fondo) {
@@ -1115,7 +1135,7 @@ var RUTAS = { 'toulouse-pareja': TOULOUSE, zaragoza: ZARAGOZA };
   ILU['le-portada'] = marco(sol(286, 30, 16) + catedralLe(false));
 })();
 
-/* ====== RUTAS CORTAS POR VALLADOLID Y POR LEÓN ======
+/* ====== RUTAS · Valladolid y León (rutas cortas) ======
    Sin fecha fija: se juegan el día que elijáis, con la hora real.
    nivel: 3 imprescindible · 2 recomendado · 1 si da tiempo */
 var VALLADOLID = {
@@ -1227,7 +1247,7 @@ Object.assign(JUEGO, {
 });
 RUTAS.valladolid = VALLADOLID;
 RUTAS.leon = LEON;
-/* ====== ILUSTRACIONES DE LA RUTA DE NAVIDAD: MILÁN Y SUIZA (mismo estilo que Toulouse) ====== */
+/* ====== ILUSTRACIONES · Viaje de Navidad (Lugano, Como, Tren Bernina y Milán) ====== */
 (function () {
   var C = { cielo: '#13263a', noche: '#0b1722', suelo: '#0f1e2d', lad: '#c99a4e', lad2: '#a87a35', lad3: '#8C6D24', oro: '#D6AD55', tq: '#1DA0AB', tq2: '#14808A', bl: '#e8eef4', gr: '#9fb0c0', nieve: '#d5dde5', rojo: '#c0392b', rojo2: '#93302a', ladr: '#b5523b', verde: '#2f8a5b', verde2: '#24543f', azul: '#3b6fd1', yema: '#FEBF04', naranja: '#f07b2b', piedra: '#e9e2d2', lago: '#1a5f74', hielo: '#cfe3ef' };
   var marco = function (dentro, fondo) {
@@ -1512,13 +1532,12 @@ RUTAS.leon = LEON;
   ILU['n30-hotel'] = marco(hotelNoche(), C.noche);
   ILU['n28-final'] = marco(lagoComo(true), C.noche);
   ILU['n29-final'] = marco(luna(286, 30) + duomoMilan(true), C.noche);
-  ILU['n30-final'] = marco(fuegos(70, 40, 26, C.yema) + fuegos(250, 36, 30, C.tq) + navigli(true) + '<text x="160" y="22" text-anchor="middle" font-family="Roboto,sans-serif" font-size="18" font-weight="700" fill="' + C.oro + '">2027</text>', C.noche);
+  ILU['n30-final'] = marco(fuegos(70, 40, 26, C.yema) + fuegos(250, 36, 30, C.tq) + navigli(true), C.noche);
   ILU['nav-portada'] = marco(portadaNav());
 })();
 
-/* ====== RUTA DE NAVIDAD: MILÁN Y SUIZA (27–31 de diciembre de 2026) ======
-   27: llegada a Milán por la noche (sin ruta) · 31: vuelo de vuelta (sin ruta).
-   Cada día es una ruta: se entra desde la tarjeta «Navidad: Milán y Suiza».
+/* ====== RUTAS · Viaje de Navidad (Lugano, Como, Tren Bernina y Milán) ======
+   Cada día es una ruta independiente en Mis rutas.
    Las horas son orientativas: si el bus o el tren van a otra hora, tocad la hora en el Resumen y el resto se ajusta solo. */
 var NAV_RANGOS = [[0, 'Turistas'], [150, 'Viajeros'], [300, 'Exploradores alpinos'], [450, 'Maestros del Bernina'], [600, 'Leyendas de la Navidad']];
 var LUGANO = {
@@ -1528,8 +1547,8 @@ var LUGANO = {
   juego: 'Conquista Lugano',
   ciudad: 'Lugano',
   pais: 'Suiza',
-  fecha: '2026-12-28',
-  fechaTexto: 'Lunes 28 de diciembre',
+  fecha: null,
+  fechaTexto: 'Cuando queráis',
   inicio: '10:00',
   fin: '15:15',
   finExpres: '13:30',
@@ -1568,8 +1587,8 @@ var COMO = {
   juego: 'Conquista Como',
   ciudad: 'Como',
   pais: 'Italia',
-  fecha: '2026-12-28',
-  fechaTexto: 'Lunes 28 de diciembre',
+  fecha: null,
+  fechaTexto: 'Cuando queráis',
   inicio: '16:00',
   fin: '18:00',
   finExpres: '17:30',
@@ -1600,8 +1619,8 @@ var BERNINA = {
   juego: 'Tren Bernina',
   ciudad: 'St. Moritz y Bernina',
   pais: 'Suiza',
-  fecha: '2026-12-29',
-  fechaTexto: 'Martes 29 de diciembre',
+  fecha: null,
+  fechaTexto: 'Cuando queráis',
   inicio: '07:00',
   fin: '16:00',
   finExpres: '16:00',
@@ -1648,14 +1667,14 @@ var MILAN = {
   juego: 'Conquista Milán',
   ciudad: 'Milán',
   pais: 'Italia',
-  fecha: '2026-12-30',
-  fechaTexto: 'Miércoles 30 de diciembre',
+  fecha: null,
+  fechaTexto: 'Cuando queráis',
   inicio: '09:30',
   fin: '18:00',
   finExpres: '18:00',
   nota: 'Al atardecer, Aperol Spritz en los Navigli',
   centro: [45.4600, 9.1860],
-  epilogo: { hora: '20:00', titulo: 'Última noche en los Navigli', ilu: 'n30-final', ahora: '¡Última noche en Milán!', texto: 'Cena junto a los canales y a despedir el viaje. ¡Nos vemos en 2027!' },
+  epilogo: { hora: '20:00', titulo: 'Última noche en los Navigli', ilu: 'n30-final', ahora: '¡Última noche en Milán!', texto: 'Cena junto a los canales y a despedir el viaje. ¡Hasta el próximo!' },
   rangos: NAV_RANGOS,
   consejos: [
     'Para subir a las terrazas del Duomo, comprad la entrada con antelación.',
@@ -1728,6 +1747,339 @@ RUTAS.lugano = LUGANO;
 RUTAS.como = COMO;
 RUTAS.bernina = BERNINA;
 RUTAS.milan = MILAN;
+/* ====== ILUSTRACIONES · Castellón y El Grao ====== */
+(function () {
+  var C = { cielo: '#13263a', noche: '#0b1722', suelo: '#0f1e2d', lad: '#c99a4e', lad2: '#a87a35', lad3: '#8C6D24', oro: '#D6AD55', tq: '#1DA0AB', tq2: '#14808A', bl: '#e8eef4', gr: '#9fb0c0', rojo: '#c0392b', verde: '#2f8a5b', verde2: '#24543f', yema: '#FEBF04', naranja: '#f07b2b', piedra: '#e3d6b8', piedra2: '#c9b98f', mar: '#1a5f74', arroz: '#e8b84a' };
+  var marco = function (dentro, fondo) {
+    return '<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="' + (fondo || C.cielo) + '"/>' +
+      '<g fill="' + C.oro + '" opacity=".7"><circle cx="34" cy="24" r="1.4"/><circle cx="92" cy="14" r="1"/><circle cx="268" cy="20" r="1.4"/><circle cx="296" cy="44" r="1"/><circle cx="180" cy="10" r="1"/></g>' + dentro + '</svg>';
+  };
+  var R = function (x, y, w, h, c, rx) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"' + (rx ? ' rx="' + rx + '"' : '') + ' fill="' + c + '"/>'; };
+  var arcos = function (x, y, n, w, h, sep, c) { var s = ''; for (var i = 0; i < n; i++) s += R(x + i * sep, y, w, h, c || C.noche, w / 2); return s; };
+  var suelo = function (y, c) { return R(0, y, 320, 180 - y, c || C.suelo); };
+  var mesa = function () { return R(0, 120, 320, 60, C.lad3) + R(0, 116, 320, 6, C.lad2); };
+  var sol = function (x, y, r, c) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (c || C.oro) + '"/>'; };
+  var ondas = function (y, c) { return '<path d="M0 ' + y + 'h320M0 ' + (y + 16) + 'h320" stroke="' + (c || C.tq) + '" stroke-width="2" stroke-dasharray="18 14" opacity=".55"/>'; };
+  var palmera = function (x, y, h) {
+    h = h || 60;
+    var s = '<path d="M' + (x - 2) + ' ' + y + 'q5-' + (h / 2) + ' 0-' + h + 'h5q-2 ' + (h / 2) + ' 0 ' + h + 'z" fill="' + C.lad3 + '"/>', k;
+    for (k = 0; k < 6; k++) { var a = Math.PI + k * Math.PI / 5; s += '<path d="M' + (x + 1) + ' ' + (y - h) + 'q' + (20 * Math.cos(a)).toFixed(1) + ' ' + (-12 + 16 * Math.sin(a)).toFixed(1) + ' ' + (34 * Math.cos(a)).toFixed(1) + ' ' + (12 + 20 * Math.sin(a) * 0.4).toFixed(1) + '" stroke="' + C.verde + '" stroke-width="5" fill="none" stroke-linecap="round"/>'; }
+    return s;
+  };
+  var pino = function (x, y, s) { s = s || 1; return R(x - 2 * s, y - 22 * s, 4 * s, 22 * s, C.lad3) + '<ellipse cx="' + x + '" cy="' + (y - 28 * s) + '" rx="' + (24 * s) + '" ry="' + (11 * s) + '" fill="' + C.verde2 + '"/><ellipse cx="' + (x + 6 * s) + '" cy="' + (y - 36 * s) + '" rx="' + (16 * s) + '" ry="' + (8 * s) + '" fill="' + C.verde + '"/>'; };
+  var barca = function (x, y, c) {
+    return '<path d="M' + x + ' ' + y + 'h70l-10 14h-50z" fill="' + (c || C.bl) + '"/>' + R(x + 22, y - 14, 24, 14, C.bl, 2) + R(x + 26, y - 11, 6, 5, C.tq2) + R(x + 35, y - 11, 6, 5, C.tq2) +
+      R(x + 33, y - 40, 2, 26, C.gr) + '<path d="M' + (x + 34) + ' ' + (y - 40) + 'l-22 24M' + (x + 34) + ' ' + (y - 40) + 'l24 22" stroke="' + C.gr + '" stroke-width="1.2"/>' + R(x + 4, y + 2, 62, 3, C.rojo);
+  };
+  var fadri = function (x, y, h, noche) {
+    var s = R(x - 14, y - h, 28, h, noche ? C.piedra2 : C.piedra) + R(x - 4, y - h, 8, h, noche ? C.piedra : '#d6c8a5'), k;
+    for (k = 1; k < 4; k++) s += R(x - 15, y - h * k / 4, 30, 3, C.piedra2);
+    s += arcos(x - 9, y - h + 10, 2, 7, 18, 11, noche ? C.yema : C.noche) + arcos(x - 3, y - h * 0.55, 1, 6, 12, 0, C.noche) +
+      R(x - 16, y - h - 6, 32, 6, C.piedra2) + '<path d="M' + (x - 10) + ' ' + (y - h - 6) + 'h20v-8h-20z" fill="' + (noche ? C.piedra2 : C.piedra) + '"/>' + '<path d="M' + (x - 6) + ' ' + (y - h - 14) + 'l6-10 6 10z" fill="' + C.lad3 + '"/>' +
+      '<circle cx="' + x + '" cy="' + (y - h * 0.72) + '" r="5" fill="' + C.bl + '"/>';
+    return s;
+  };
+  var portadaGotica = function (x, y) {
+    return R(x, y, 110, 90, C.piedra2) + '<path d="M' + (x - 4) + ' ' + y + 'l59-30 59 30z" fill="' + C.lad3 + '"/>' +
+      '<path d="M' + (x + 36) + ' ' + (y + 90) + 'v-42a19 26 0 0 1 38 0v42z" fill="' + C.noche + '"/><path d="M' + (x + 30) + ' ' + (y + 48) + 'a25 32 0 0 1 50 0" fill="none" stroke="' + C.oro + '" stroke-width="2"/>' +
+      '<circle cx="' + (x + 55) + '" cy="' + (y + 18) + '" r="10" fill="' + C.noche + '"/><circle cx="' + (x + 55) + '" cy="' + (y + 18) + '" r="6" fill="none" stroke="' + C.oro + '" stroke-width="1.5"/>';
+  };
+  var fuente = function (x, y) {
+    return '<ellipse cx="' + x + '" cy="' + y + '" rx="34" ry="8" fill="' + C.tq2 + '"/><ellipse cx="' + x + '" cy="' + (y - 2) + '" rx="34" ry="8" fill="none" stroke="' + C.piedra2 + '" stroke-width="3"/>' +
+      R(x - 3, y - 28, 6, 26, C.piedra2) + '<ellipse cx="' + x + '" cy="' + (y - 28) + '" rx="12" ry="3" fill="' + C.piedra2 + '"/>' +
+      '<path d="M' + x + ' ' + (y - 30) + 'q-14-12-20 8M' + x + ' ' + (y - 30) + 'q14-12 20 8" stroke="' + C.tq + '" stroke-width="2" fill="none"/>';
+  };
+  var tranvia = function (x, y) {
+    return '<g transform="translate(' + x + ' ' + y + ')">' + R(0, 0, 120, 30, C.bl, 8) + R(0, 22, 120, 4, C.tq) + R(8, 5, 18, 12, C.cielo, 2) + R(32, 5, 18, 12, C.cielo, 2) + R(56, 5, 18, 12, C.cielo, 2) + R(80, 5, 18, 12, C.cielo, 2) + R(104, 5, 12, 14, C.cielo, 2) +
+      '<circle cx="24" cy="32" r="5" fill="' + C.noche + '"/><circle cx="96" cy="32" r="5" fill="' + C.noche + '"/></g>';
+  };
+
+  /* --- escenas --- */
+  var desayuno = function () {
+    return mesa() + sol(262, 46, 20) +
+      '<path d="M50 84h56v26a18 18 0 0 1-18 18H68a18 18 0 0 1-18-18z" fill="' + C.bl + '"/><path d="M106 92h7a9 9 0 0 1 0 18h-7" fill="none" stroke="' + C.bl + '" stroke-width="5"/><ellipse cx="78" cy="86" rx="26" ry="5" fill="' + C.lad + '"/>' +
+      '<g fill="none" stroke="' + C.bl + '" stroke-width="2" opacity=".6" stroke-linecap="round"><path d="M70 70c-5-7 5-10 0-18"/><path d="M86 68c-5-7 5-10 0-18"/></g>' +
+      '<ellipse cx="210" cy="118" rx="60" ry="7" fill="' + C.bl + '" opacity=".8"/>' + R(160, 96, 100, 20, C.lad, 6) + R(166, 92, 88, 8, C.lad2, 4) + '<g fill="' + C.bl + '" opacity=".8"><circle cx="180" cy="94" r="2"/><circle cx="204" cy="93" r="2"/><circle cx="228" cy="95" r="2"/></g>';
+  };
+  var ribalta = function () {
+    var arbol = function (x, r) { return R(x - 3, 110, 6, 40, C.lad3) + '<circle cx="' + x + '" cy="' + (104 - r * 0.4) + '" r="' + r + '" fill="' + C.verde + '"/>'; };
+    return arbol(36, 30) + arbol(290, 28) + suelo(150, '#1f4d3a') +
+      '<path d="M90 150V92M230 150V92" stroke="' + C.piedra2 + '" stroke-width="8"/>' + [120, 150, 180, 210].map(function (x) { return R(x - 3, 96, 6, 54, C.piedra); }).join('') +
+      '<path d="M80 96q80-40 160 0" fill="none" stroke="' + C.piedra2 + '" stroke-width="7"/><path d="M84 96h152" stroke="' + C.piedra2 + '" stroke-width="5"/>' +
+      '<g fill="' + C.verde + '">' + [96, 124, 152, 180, 208, 232].map(function (x) { return '<circle cx="' + x + '" cy="' + (90 - Math.abs(160 - x) / 8) + '" r="8"/>'; }).join('') + '</g>' +
+      '<g fill="' + C.yema + '"><circle cx="110" cy="164" r="3"/><circle cx="210" cy="166" r="3"/><circle cx="160" cy="170" r="3"/></g>';
+  };
+  var plazaMayor = function () {
+    return R(20, 54, 190, 96, C.piedra) + R(20, 48, 190, 8, C.piedra2) + R(80, 26, 70, 24, C.piedra) + '<path d="M76 28l39-16 39 16z" fill="' + C.piedra2 + '"/>' +
+      '<circle cx="115" cy="38" r="7" fill="' + C.bl + '"/>' + arcos(32, 108, 6, 18, 42, 30, C.noche) + R(20, 100, 190, 4, C.piedra2) +
+      [36, 66, 96, 126, 156, 186].map(function (x) { return R(x, 66, 12, 22, C.noche, 2) + R(x - 3, 88, 18, 3, C.piedra2); }).join('') +
+      fadri(262, 150, 120) + suelo(150) + fuente(118, 166);
+  };
+  var fadriEscena = function () { return sol(280, 40, 14) + portadaGotica(30, 60) + fadri(220, 150, 112) + suelo(150) + '<g fill="' + C.noche + '"><circle cx="160" cy="164" r="3"/><circle cx="280" cy="166" r="3"/></g>'; };
+  var mercado = function () {
+    return R(30, 60, 260, 90, C.piedra) + R(30, 54, 260, 8, C.piedra2) + R(120, 34, 80, 22, C.piedra) + '<path d="M116 36l44-16 44 16z" fill="' + C.rojo + '"/>' +
+      R(132, 38, 56, 14, C.noche, 3) + '<text x="160" y="49" text-anchor="middle" font-family="Roboto,sans-serif" font-size="10" fill="' + C.oro + '" letter-spacing="1">MERCAT</text>' +
+      arcos(44, 76, 8, 20, 40, 30, C.tq2) + suelo(150) + R(20, 126, 280, 28, C.lad3) + R(20, 122, 280, 6, C.oro) +
+      '<g fill="' + C.rojo + '"><circle cx="48" cy="118" r="7"/><circle cx="62" cy="120" r="6"/><circle cx="76" cy="118" r="7"/></g><g fill="' + C.naranja + '"><circle cx="118" cy="118" r="7"/><circle cx="132" cy="120" r="6"/><circle cx="146" cy="118" r="7"/></g>' +
+      '<g fill="' + C.verde + '"><path d="M184 124c0-14 30-16 34 0z"/></g><g fill="' + C.gr + '"><path d="M240 118c10-8 30-8 40 0-10 6-30 6-40 0z"/></g>';
+  };
+  var avenida = function () {
+    return '<path d="M0 100h320" stroke="' + C.mar + '" stroke-width="10"/>' + R(0, 104, 320, 76, '#1a2c3f') +
+      '<path d="M140 104L40 180h240L180 104z" fill="' + C.gr + '" opacity=".35"/><path d="M160 106v74" stroke="' + C.bl + '" stroke-width="3" stroke-dasharray="10 10"/>' +
+      palmera(70, 150, 70) + palmera(250, 150, 70) + palmera(110, 122, 40) + palmera(210, 122, 40) + tranvia(110, 132) +
+      '<path d="M266 92l6-30 6 30M290 92l4-20 4 20" stroke="' + C.gr + '" stroke-width="3" fill="none"/>' + sol(160, 70, 16);
+  };
+  var puerto = function () {
+    return R(0, 60, 320, 40, C.piedra2) + R(20, 40, 90, 60, C.piedra) + '<path d="M16 42l49-18 49 18z" fill="' + C.rojo + '"/>' + arcos(30, 62, 4, 12, 20, 20, C.noche) +
+      R(200, 50, 100, 50, C.bl) + R(200, 46, 100, 6, C.tq2) + arcos(210, 62, 4, 12, 20, 22, C.noche) +
+      R(0, 100, 320, 80, C.mar) + ondas(140) + barca(30, 128, C.bl) + barca(130, 136, '#f2e6c9') + barca(220, 126, C.bl);
+  };
+  var arroz = function () {
+    var gambas = [[110, 104], [150, 98], [196, 104], [130, 116], [180, 116]].map(function (g) { return '<path d="M' + g[0] + ' ' + g[1] + 'c6-6 16-4 18 4-6 2-12 2-18-4z" fill="' + C.naranja + '"/>'; }).join('');
+    return mesa() + '<ellipse cx="160" cy="112" rx="96" ry="24" fill="#2a2a2a"/><path d="M58 112h-20M262 112h20" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round"/>' +
+      '<ellipse cx="160" cy="108" rx="84" ry="18" fill="' + C.arroz + '"/>' + gambas +
+      '<g fill="' + C.noche + '" opacity=".7"><ellipse cx="96" cy="108" rx="7" ry="4"/><ellipse cx="226" cy="108" rx="7" ry="4"/></g>' +
+      '<path d="M236 92a10 10 0 0 1 18 0z" fill="' + C.yema + '"/><g fill="none" stroke="' + C.bl + '" stroke-width="2" opacity=".6" stroke-linecap="round"><path d="M140 82c-5-7 5-10 0-18"/><path d="M176 80c-5-7 5-10 0-18"/></g>';
+  };
+  var pinar = function () {
+    return R(0, 120, 320, 60, C.mar) + ondas(140) + '<path d="M0 124q160-14 320 0v8H0z" fill="' + C.piedra + '"/>' +
+      R(110, 86, 100, 38, C.bl) + '<path d="M120 86a40 40 0 0 1 80 0z" fill="' + C.bl + '"/><path d="M120 86a40 40 0 0 1 80 0" fill="none" stroke="' + C.gr + '" stroke-width="2"/>' + arcos(124, 98, 4, 10, 18, 22, C.cielo) +
+      pino(40, 124, 1) + pino(80, 126, .8) + pino(260, 124, 1) + pino(296, 126, .8) + '<g fill="' + C.yema + '"><circle cx="230" cy="44" r="2"/><circle cx="90" cy="40" r="2"/></g>';
+  };
+  var atardecer = function () {
+    return sol(160, 96, 30, C.naranja) + R(0, 110, 320, 70, C.mar) + ondas(130, C.oro) + R(0, 150, 320, 30, C.piedra2) + '<path d="M0 150h320" stroke="' + C.lad3 + '" stroke-width="3"/>' +
+      palmera(40, 150, 60) + palmera(280, 150, 60) + '<g transform="translate(150 150)"><circle cx="-6" cy="-24" r="5" fill="' + C.noche + '"/><path d="M-11-18h10v18h-10z" fill="' + C.noche + '"/><circle cx="8" cy="-24" r="5" fill="' + C.noche + '"/><path d="M3-18h10v18H3z" fill="' + C.noche + '"/></g>';
+  };
+  var fin = function () {
+    return '<circle cx="280" cy="34" r="14" fill="' + C.bl + '"/><circle cx="286" cy="29" r="12" fill="' + C.noche + '"/>' + R(0, 100, 320, 80, '#0e2f3a') + ondas(124, C.yema) +
+      barca(40, 120, C.bl) + barca(180, 128, '#f2e6c9') + R(0, 92, 320, 8, C.lad3) + [30, 110, 190, 270].map(function (x) { return R(x - 1.5, 62, 3, 30, C.gr) + '<circle cx="' + x + '" cy="58" r="5" fill="' + C.yema + '"/><circle cx="' + x + '" cy="58" r="12" fill="' + C.yema + '" opacity=".16"/>'; }).join('');
+  };
+  var portada = function () { return sol(270, 40, 18) + R(0, 140, 320, 40, C.mar) + ondas(152) + R(0, 132, 320, 10, C.piedra2) + portadaGotica(130, 42) + fadri(96, 134, 100) + barca(226, 160, C.bl); };
+
+  /* --- Del Grao a Benicàssim --- */
+  var bici = function (x, y) {
+    return '<g transform="translate(' + x + ' ' + y + ')" fill="none" stroke="' + C.bl + '" stroke-width="2.5"><circle cx="0" cy="0" r="10"/><circle cx="34" cy="0" r="10"/><path d="M0 0l12-18h16L34 0M12-18L18 0h-2M26-24h6M10-22h6"/></g>';
+  };
+  var villa = function (x, y, w, h, c, torre) {
+    var s = R(x, y - h, w, h, c) + R(x - 3, y - h - 5, w + 6, 6, C.bl) + arcos(x + 6, y - 22, Math.floor((w - 6) / 16), 10, 22, 16, C.noche) + R(x, y - h * 0.55, w, 3, C.bl);
+    s += [0, 1, 2].slice(0, Math.floor((w - 6) / 18)).map(function (k) { return R(x + 8 + k * 18, y - h + 10, 8, 12, C.noche, 4); }).join('');
+    if (torre) s += R(x + w - 18, y - h - 26, 18, 26, c) + '<path d="M' + (x + w - 21) + ' ' + (y - h - 26) + 'l12-12 12 12z" fill="' + C.rojo + '"/>' + R(x + w - 13, y - h - 20, 8, 10, C.noche, 4);
+    return s;
+  };
+  var plazaMar = function () {
+    return sol(186, 30, 14) + R(0, 110, 320, 70, C.mar) + ondas(150) + R(0, 96, 320, 16, C.piedra2) +
+      [0, 1, 2, 3].map(function (k) { return R(120 + k * 6, 112 + k * 8, 80 - k * 12, 8, C.piedra); }).join('') +
+      palmera(40, 96, 56) + palmera(286, 96, 56) + barca(30, 150, C.bl) + barca(220, 158, '#f2e6c9') +
+      R(80, 60, 160, 36, C.bl) + R(80, 56, 160, 6, C.tq2) + arcos(92, 70, 7, 10, 22, 20, C.noche);
+  };
+  var pinarBici = function () { return pinar() + bici(150, 160); };
+  var gurugu = function () {
+    var som = function (x, c) { return R(x - 1.5, 104, 3, 30, C.bl) + '<path d="M' + (x - 22) + ' 106q22-22 44 0z" fill="' + c + '"/>'; };
+    return sol(70, 44, 18) + R(0, 120, 320, 60, C.piedra) + '<path d="M0 120q80-12 160 0t160 0v-8H0z" fill="' + C.mar + '"/>' + R(0, 70, 320, 44, C.mar) + ondas(84) +
+      '<path d="M0 150q60-16 120 0t120 0 80-6v36H0z" fill="#d8c79a"/>' + som(120, C.rojo) + som(200, C.tq) +
+      '<g transform="translate(250 150)">' + R(-2, -40, 4, 40, C.bl) + R(20, -40, 4, 40, C.bl) + R(-6, -52, 34, 14, C.rojo, 2) + '<path d="M-8-52l19-12 19 12z" fill="' + C.bl + '"/></g>';
+  };
+  var piruli = function () {
+    return sol(260, 46, 16) + R(0, 112, 320, 68, C.mar) + ondas(132) + R(0, 150, 320, 30, C.piedra2) + '<ellipse cx="160" cy="152" rx="60" ry="10" fill="' + C.verde2 + '"/>' +
+      '<path d="M150 150l6-110h8l6 110z" fill="' + C.bl + '"/><path d="M156 40l4-14 4 14z" fill="' + C.bl + '"/><path d="M152 110h16M151 120h18" stroke="' + C.tq + '" stroke-width="3"/>' +
+      R(20, 128, 92, 20, C.noche, 3) + '<text x="66" y="142" text-anchor="middle" font-family="Roboto,sans-serif" font-size="11" fill="' + C.oro + '" letter-spacing="1">CASTELLÓ</text>' +
+      R(210, 128, 100, 20, C.noche, 3) + '<text x="260" y="142" text-anchor="middle" font-family="Roboto,sans-serif" font-size="11" fill="' + C.oro + '" letter-spacing="1">BENICÀSSIM</text>' +
+      '<path d="M118 138h20M182 138h20" stroke="' + C.oro + '" stroke-width="2" stroke-dasharray="4 4"/>';
+  };
+  var chiringuito = function () {
+    return R(0, 40, 320, 56, C.mar) + ondas(60) + sol(270, 26, 12) + mesa() +
+      '<ellipse cx="110" cy="114" rx="52" ry="9" fill="' + C.bl + '"/>' + [86, 104, 122, 140].map(function (x, i) { return '<ellipse cx="' + x + '" cy="' + (108 - (i % 2) * 3) + '" rx="10" ry="6" fill="' + C.lad + '"/><ellipse cx="' + x + '" cy="' + (108 - (i % 2) * 3) + '" rx="4" ry="2" fill="' + C.piedra + '"/>'; }).join('') +
+      '<path d="M152 100a8 8 0 0 1 14 0z" fill="' + C.yema + '"/>' +
+      '<path d="M220 68h26l-3 46h-20z" fill="' + C.bl + '" opacity=".85"/><path d="M222 80h22l-2 32h-18z" fill="' + C.yema + '"/><path d="M222 80h22v-6h-22z" fill="' + C.bl + '"/>' +
+      '<path d="M256 74h26l-3 40h-20z" fill="' + C.bl + '" opacity=".85"/><path d="M258 84h22l-2 28h-18z" fill="' + C.yema + '"/>';
+  };
+  var torreSV = function () {
+    return sol(60, 40, 16) + R(0, 120, 320, 60, C.mar) + ondas(140) + R(0, 112, 320, 12, C.piedra2) +
+      R(130, 34, 60, 80, C.piedra2) + R(126, 30, 68, 8, C.lad3) + [0, 1, 2, 3, 4].map(function (k) { return R(128 + k * 14, 22, 8, 10, C.lad3); }).join('') +
+      '<g fill="' + C.lad3 + '" opacity=".4">' + [0, 1, 2, 3, 4, 5].map(function (k) { return R(134 + (k % 3) * 18, 46 + Math.floor(k / 3) * 26, 12, 6); }).join('') + '</g>' +
+      R(154, 52, 12, 18, C.noche, 6) + R(152, 94, 16, 20, C.noche, 8) + palmera(240, 112, 60) + palmera(280, 112, 50) + palmera(40, 112, 46);
+  };
+  var villas = function () {
+    return sol(286, 30, 14) + R(0, 130, 320, 50, C.piedra) + R(0, 150, 320, 30, C.mar) + ondas(160) +
+      villa(10, 130, 70, 56, '#e9c46a', true) + villa(96, 130, 64, 46, '#f2d0a4', false) + villa(176, 130, 80, 64, '#c9e4de', true) + villa(266, 130, 50, 42, '#f4a6a0', false) +
+      palmera(88, 132, 56) + palmera(166, 132, 50) + palmera(258, 132, 54);
+  };
+  var carmelitano = function () {
+    var bot = function (x, c, h) { return R(x, 120 - h, 22, h, c, 4) + R(x + 7, 120 - h - 16, 8, 18, c) + R(x + 6, 120 - h - 20, 10, 6, C.lad3) + R(x + 3, 120 - h + 14, 16, 14, C.piedra); };
+    return '<path d="M40 120V60a120 60 0 0 1 240 0v60z" fill="' + C.piedra2 + '"/><path d="M70 120V70a90 44 0 0 1 180 0v50z" fill="' + C.noche + '" opacity=".6"/>' +
+      '<g>' + [80, 130].map(function (x) { return '<ellipse cx="' + x + '" cy="96" rx="22" ry="20" fill="' + C.lad2 + '"/><ellipse cx="' + x + '" cy="96" rx="22" ry="20" fill="none" stroke="' + C.lad3 + '" stroke-width="3"/><path d="M' + (x - 22) + ' 96h44" stroke="' + C.lad3 + '" stroke-width="2"/>'; }).join('') + '</g>' +
+      mesa() + bot(176, C.verde2, 46) + bot(206, '#7a1f3d', 54) + bot(236, C.lad, 42) +
+      R(100, 26, 120, 22, C.noche, 3) + '<text x="160" y="41" text-anchor="middle" font-family="Roboto,sans-serif" font-size="11" fill="' + C.oro + '" letter-spacing="2">CARMELITANO</text>';
+  };
+  var vueltaTram = function () {
+    return sol(160, 112, 26, C.naranja) + R(0, 116, 320, 64, C.mar) + ondas(140, C.oro) + R(0, 112, 320, 6, C.piedra2) + palmera(30, 112, 50) + palmera(290, 112, 50) + tranvia(100, 82);
+  };
+  var finalVillas = function () {
+    return '<circle cx="286" cy="30" r="14" fill="' + C.bl + '"/><circle cx="292" cy="25" r="12" fill="' + C.noche + '"/>' + R(0, 130, 320, 50, '#1a2c3f') + R(0, 150, 320, 30, '#0e2f3a') + ondas(160, C.yema) +
+      villa(20, 130, 70, 56, '#a88b4a', true) + villa(110, 130, 80, 64, '#7f9a94', true) + villa(206, 130, 64, 46, '#a07a6a', false) + palmera(100, 132, 50) + palmera(198, 132, 46) +
+      '<g fill="' + C.yema + '" opacity=".85">' + [34, 52, 124, 146, 220, 238].map(function (x) { return R(x, 112, 6, 8, C.yema, 3); }).join('') + '</g>';
+  };
+  var portadaGB = function () {
+    return sol(60, 40, 16) + R(0, 140, 320, 40, C.mar) + ondas(152) + R(0, 132, 320, 10, C.piedra2) +
+      villa(150, 132, 70, 56, '#e9c46a', true) + villa(230, 132, 70, 46, '#c9e4de', false) + '<path d="M70 132l5-92h7l5 92z" fill="' + C.bl + '"/><path d="M75 40l3-12 4 12z" fill="' + C.bl + '"/>' + palmera(120, 132, 60) + bici(16, 168);
+  };
+  ILU['gb-desayuno'] = marco(R(0, 50, 320, 66, C.mar) + ondas(70) + desayuno());
+  ILU['gb-puerto'] = marco(plazaMar());
+  ILU['gb-pinar'] = marco(pinarBici());
+  ILU['gb-gurugu'] = marco(gurugu());
+  ILU['gb-piruli'] = marco(piruli());
+  ILU['gb-comida'] = marco(chiringuito());
+  ILU['gb-torre'] = marco(torreSV());
+  ILU['gb-villas'] = marco(villas());
+  ILU['gb-carmelitano'] = marco(carmelitano());
+  ILU['gb-vuelta'] = marco(vueltaTram());
+  ILU['gb-final'] = marco(finalVillas(), C.noche);
+  ILU['gb-portada'] = marco(portadaGB());
+  ILU['cs-desayuno'] = marco(desayuno());
+  ILU['cs-ribalta'] = marco(ribalta());
+  ILU['cs-plaza'] = marco(plazaMayor());
+  ILU['cs-fadri'] = marco(fadriEscena());
+  ILU['cs-mercado'] = marco(mercado());
+  ILU['cs-avenida'] = marco(avenida());
+  ILU['cs-puerto'] = marco(puerto());
+  ILU['cs-comida'] = marco(arroz());
+  ILU['cs-pinar'] = marco(pinar());
+  ILU['cs-atardecer'] = marco(atardecer());
+  ILU['cs-final'] = marco(fin(), C.noche);
+  ILU['cs-portada'] = marco(portada());
+})();
+
+/* ====== RUTA · Castellón y El Grao (del centro al mar) ======
+   Por la mañana, el centro histórico; después, al mar por la avenida del Mar
+   (unos 4 km llanos andando, o en TRAM o bus) y la tarde en el puerto.
+   nivel: 3 imprescindible · 2 recomendado · 1 si da tiempo */
+var CASTELLON = {
+  id: 'castellon',
+  portada: 'cs-portada',
+  titulo: 'Castellón y El Grao',
+  juego: 'Conquista Castellón',
+  ciudad: 'Castellón',
+  pais: 'España',
+  fecha: null,
+  fechaTexto: 'Cuando queráis',
+  inicio: '10:00',
+  fin: '17:00',
+  finExpres: '15:00',
+  nota: 'Del centro al mar, con arroz en el puerto',
+  centro: [39.9800, -0.0100],
+  epilogo: { hora: '18:00', titulo: 'Atardecer en el Grao', ilu: 'cs-final', ahora: '¡A ver anochecer en el puerto!', texto: 'Se encienden las farolas del puerto y vuelven las barcas. ¡Castellón conquistado!' },
+  rangos: [[0, 'Turistas'], [150, 'Paseantes'], [300, 'Exploradores'], [450, 'Castellonenses de adopción'], [600, 'Leyendas del Fadrí']],
+  consejos: [
+    'Del centro al Grao hay unos 4 km llanos por la avenida del Mar, con carril bici y acera. Si no os apetece andar, id en TRAM o en bus.',
+    'El Planetario cambia de horario según la temporada: miradlo el mismo día si queréis entrar.',
+    'Si vais justos de tiempo, haced la versión exprés: sin el parque ni el mercado.'
+  ],
+  paradas: [
+    { id: 'cs-desayuno', hora: '10:00', nombre: 'Café y algo dulce', tipo: 'comida', nivel: 2, dur: '40 min',
+      texto: 'Empezad tranquilos con un café donde queráis del centro.' },
+    { id: 'cs-ribalta', hora: '10:45', nombre: 'Parque Ribalta', tipo: 'paseo', nivel: 2, lat: 39.98420, lng: -0.04440, dur: '25 min',
+      texto: 'El gran parque de la ciudad, del siglo XIX, con paseos, estatuas y su pérgola.' },
+    { id: 'cs-plaza', hora: '11:20', nombre: 'Plaza Mayor', tipo: 'monumento', nivel: 3, lat: 39.98600, lng: -0.03770, dur: '20 min',
+      texto: 'El corazón de la ciudad: el Ayuntamiento, la fuente y, alrededor, la concatedral, el Fadrí y el mercado.' },
+    { id: 'cs-fadri', hora: '11:40', nombre: 'Concatedral y El Fadrí', tipo: 'monumento', nivel: 3, lat: 39.98606, lng: -0.03673, dur: '25 min',
+      texto: 'El Fadrí es el campanario octogonal que está suelto, separado de la iglesia: el gran símbolo de Castellón.' },
+    { id: 'cs-mercado', hora: '12:05', nombre: 'Mercado Central', tipo: 'comida', nivel: 2, lat: 39.98660, lng: -0.03810, dur: '25 min',
+      texto: 'Puestos de huerta y de mar. Buen sitio para probar algo de aquí.' },
+    { id: 'cs-avenida', hora: '12:30', nombre: 'Rumbo al mar por la avenida del Mar', tipo: 'paseo', nivel: 1, dur: '50 min',
+      texto: 'Unos 4 km llanos hasta el Grao. Andando, o en TRAM o bus si preferís llegar antes.' },
+    { id: 'cs-puerto', hora: '13:20', nombre: 'Plaza del Mar y el puerto', tipo: 'paseo', nivel: 3, lat: 39.96990, lng: 0.01750, dur: '30 min',
+      texto: 'El centro del Grao: el Real Club Náutico, las dársenas y las barcas de pesca.' },
+    { id: 'cs-comida', hora: '14:00', nombre: 'Arroz en el Grao', tipo: 'comida', nivel: 2, eleccion: true, dur: '1 h 30 min',
+      texto: 'Comer un arroz en el Grao es casi obligatorio. Elegid sitio.' },
+    { id: 'cs-pinar', hora: '16:00', nombre: 'Playa del Pinar y Planetario', tipo: 'paseo', nivel: 2, lat: 39.97930, lng: 0.02209, dur: '45 min',
+      texto: 'La playa más grande del Grao, con pinos y dunas, y la cúpula blanca del Planetario junto a la arena.' },
+    { id: 'cs-atardecer', hora: '17:00', nombre: 'Paseo marítimo al atardecer', tipo: 'paseo', nivel: 1, dur: '',
+      texto: 'Un último paseo junto al mar antes de volver al centro.' }
+  ],
+  comidas: [
+    { id: 'camary', nombre: 'Ca La Mary', zona: 'Entrada del puerto pesquero',
+      texto: 'Arrocería marinera con terraza, famosa por su arroz a banda.', porque: 'Si queréis el arroz más típico del Grao.' },
+    { id: 'tasca', nombre: 'Tasca del Puerto', zona: 'Avenida del Puerto',
+      texto: 'Cocina de mar y arroces; aparece en la Guía Michelin.', porque: 'Para una comida especial.' },
+    { id: 'casalola', nombre: 'Casa Lola', zona: 'El Grao',
+      texto: 'Arrocería con fama de hacer de los mejores arroces del Grao.', porque: 'Si vais a por el arroz y nada más.' }
+  ]
+};
+Object.assign(JUEGO, {
+  'cs-desayuno': { insignia: 'Buenos días', expres: '10:00', reto: 'Foto brindando con los cafés.' },
+  'cs-ribalta': { insignia: 'Ribalta', reto: 'Foto juntos bajo la pérgola del parque.' },
+  'cs-plaza': { insignia: 'Plaza Mayor', expres: '10:45', reto: 'Foto en la plaza con el Ayuntamiento detrás.' },
+  'cs-fadri': { insignia: 'El Fadrí', expres: '11:05', reto: 'Foto mirando hacia arriba: que salga la torre entera.' },
+  'cs-mercado': { insignia: 'Mercado', reto: 'Probad algo del mercado que no hayáis comido nunca.' },
+  'cs-avenida': { insignia: 'Rumbo al mar', expres: '11:30', reto: 'Foto en el primer momento en que veáis el mar o las grúas del puerto.' },
+  'cs-puerto': { insignia: 'Puerto', expres: '12:20', reto: 'Foto con las barcas de pesca detrás.' },
+  'cs-comida': { insignia: 'Arroz', expres: '13:00', reto: 'Foto del arroz antes del primer bocado.' },
+  'cs-pinar': { insignia: 'Planetario', reto: 'Foto con la cúpula blanca del Planetario.' },
+  'cs-atardecer': { insignia: 'Atardecer', expres: '15:00', reto: 'Foto del atardecer junto al mar.' }
+});
+RUTAS.castellon = CASTELLON;
+/* ====== RUTA · Del Grao a Benicàssim (por el paseo marítimo) ======
+   Unos 11 km llanos junto al mar, por el paseo y el carril bici: a pie o en bici.
+   nivel: 3 imprescindible · 2 recomendado · 1 si da tiempo */
+var GRAO_BENICASSIM = {
+  id: 'grao-benicassim',
+  portada: 'gb-portada',
+  titulo: 'Del Grao a Benicàssim',
+  juego: 'Del Grao a Benicàssim',
+  ciudad: 'el Grao y Benicàssim',
+  pais: 'España',
+  fecha: null,
+  fechaTexto: 'Cuando queráis',
+  inicio: '10:00',
+  fin: '17:30',
+  finExpres: '16:00',
+  nota: 'Todo junto al mar, hasta las villas de Benicàssim',
+  centro: [40.0130, 0.0450],
+  epilogo: { hora: '18:30', titulo: 'Atardecer en las Villas', ilu: 'gb-final', ahora: '¡A ver anochecer en las Villas!', texto: 'Se encienden las luces de las villas junto al mar. ¡Del Grao a Benicàssim, conquistado!' },
+  rangos: [[0, 'Turistas'], [150, 'Paseantes'], [300, 'Exploradores'], [450, 'Marineros de adopción'], [600, 'Leyendas de las Villas']],
+  consejos: [
+    'Son unos 11 km llanos junto al mar, por el paseo marítimo y el carril bici. A pie es un paseo largo: si vais en bici, tocad las horas en «Cómo vais» y se ajustan solas.',
+    'Para volver a Castellón hay TRAM y bus desde Benicàssim.',
+    'Las Bodegas Carmelitano suelen abrir por la tarde de 15:00 a 18:30; miradlo el mismo día.',
+    'Si vais justos de tiempo, haced la versión exprés: sin el Planetario, el Gurugú ni la bodega.'
+  ],
+  paradas: [
+    { id: 'gb-desayuno', hora: '10:00', nombre: 'Desayuno en el Grao', tipo: 'comida', nivel: 2, dur: '30 min',
+      texto: 'Un café mirando al mar antes de empezar a andar.' },
+    { id: 'gb-puerto', hora: '10:30', nombre: 'Plaza del Mar y el puerto', tipo: 'paseo', nivel: 3, lat: 39.96990, lng: 0.01750, dur: '20 min',
+      texto: 'El punto de salida: el centro del Grao, con el Club Náutico, las dársenas y las barcas.' },
+    { id: 'gb-pinar', hora: '11:10', nombre: 'Playa del Pinar y Planetario', tipo: 'paseo', nivel: 2, lat: 39.97930, lng: 0.02209, dur: '20 min',
+      texto: 'Aquí empieza el paseo marítimo, junto a la cúpula blanca del Planetario.' },
+    { id: 'gb-gurugu', hora: '11:45', nombre: 'Playa del Gurugú', tipo: 'paseo', nivel: 1, lat: 39.99400, lng: 0.02680, dur: '15 min',
+      texto: 'Playa ancha de arena fina, con el paseo siguiendo la orilla hacia el norte.' },
+    { id: 'gb-piruli', hora: '12:30', nombre: 'El Pirulí', tipo: 'paseo', nivel: 2, lat: 40.01568, lng: 0.03854, dur: '15 min',
+      texto: 'El monolito que marca la frontera entre Castellón y Benicàssim. Un pie en cada lado.' },
+    { id: 'gb-comida', hora: '13:45', nombre: 'Comida frente al mar', tipo: 'comida', nivel: 2, dur: '1 h 15 min',
+      texto: 'Algo de picar o un arroz en una terraza del paseo de Benicàssim, mirando al mar.' },
+    { id: 'gb-torre', hora: '15:15', nombre: 'Torre de Sant Vicent', tipo: 'monumento', nivel: 3, lat: 40.04740, lng: 0.06950, dur: '25 min',
+      texto: 'Torre de vigilancia del siglo XVI contra los piratas. Hoy es un centro de interpretación.' },
+    { id: 'gb-villas', hora: '15:45', nombre: 'Ruta de las Villas', tipo: 'paseo', nivel: 3, lat: 40.05713, lng: 0.08340, dur: '45 min',
+      texto: 'Las villas de veraneo de principios del siglo XX, frente al mar por el paseo Pilar Coloma. La más famosa: Villa Elisa.' },
+    { id: 'gb-carmelitano', hora: '16:45', nombre: 'Bodegas Carmelitano', tipo: 'comida', nivel: 1, lat: 40.05293, lng: 0.05819, dur: '30 min',
+      texto: 'La bodega del famoso licor Carmelitano, con visita y degustación. Está en el pueblo, no en la playa.' },
+    { id: 'gb-vuelta', hora: '17:30', nombre: 'Vuelta a Castellón', tipo: 'paseo', nivel: 1, dur: '',
+      texto: 'De vuelta en TRAM o bus, o en bici por el mismo paseo.' }
+  ],
+  comidas: []
+};
+Object.assign(JUEGO, {
+  'gb-desayuno': { insignia: 'Buenos días', expres: '10:00', reto: 'Foto brindando con el mar detrás.' },
+  'gb-puerto': { insignia: 'Salida', expres: '10:30', reto: 'Foto de salida en la Plaza del Mar.' },
+  'gb-pinar': { insignia: 'Planetario', reto: 'Foto con la cúpula del Planetario.' },
+  'gb-gurugu': { insignia: 'Gurugú', reto: 'Escribid vuestras iniciales en la arena y hacedle una foto.' },
+  'gb-piruli': { insignia: 'Frontera', expres: '11:45', reto: 'Foto con un pie en Castellón y otro en Benicàssim.' },
+  'gb-comida': { insignia: 'Terraza', expres: '13:00', reto: 'Brindis con el mar detrás.' },
+  'gb-torre': { insignia: 'Vigía', expres: '14:30', reto: 'Foto en la torre mirando al mar, como un vigía buscando piratas.' },
+  'gb-villas': { insignia: 'Las Villas', expres: '15:00', reto: 'Elegid vuestra villa favorita y foto delante.' },
+  'gb-carmelitano': { insignia: 'Carmelitano', reto: 'Brindis con un chupito de licor Carmelitano.' },
+  'gb-vuelta': { insignia: 'Del Grao a Benicàssim', expres: '16:00', reto: 'Foto final del día.' }
+});
+RUTAS['grao-benicassim'] = GRAO_BENICASSIM;
 var RUTA = (function () {
   var a = null;
   try { a = localStorage.getItem('miruta:activa'); } catch (e) { /* nada */ }
@@ -1742,7 +2094,6 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var K = 'miruta:' + RUTA.id + ':';
-  var DELPDF = RUTA.id === 'toulouse-pareja' ? 'del PDF' : 'de la ruta';
   var leer = function (k, d) { try { var v = localStorage.getItem(K + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   var guardar = function (k, v) { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } };
   var ico = function (n) { return '<svg class="i" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
@@ -1770,7 +2121,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   }
 
   /* ---------- Estado ---------- */
-  var J = leer('juego2', null) || { equipo: ['', ''], empezado: false, modo: 'completa', m: {} };
+  var J = leer('juego2', null) || { empezado: false, modo: 'completa', m: {} };
   J.horas = J.horas || {}; J.extra = J.extra || []; J.quitadas = J.quitadas || {};
   var st = { comida: leer('comida', RUTA.comidas.length ? RUTA.comidas[0].id : null), hotel: leer('hotel', null), modoHotel: false };
   var guardarJ = function () { guardar('juego2', J); };
@@ -1789,7 +2140,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     base.sort(function (a, b) { return minutos((J.horas[J.modo + ':' + a.id]) || a.hora) - minutos((J.horas[J.modo + ':' + b.id]) || b.hora); });
     NIVELES = base.map(function (p, i) {
       var q = Object.assign({}, p, { n: i + 1, tramo: null });
-      q.horaPdf = q.hora;
+      q.horaBase = q.hora;
       if (J.horas && J.horas[J.modo + ':' + p.id]) q.hora = J.horas[J.modo + ':' + p.id];
       if (p.eleccion) { var c = comidaElegida(); q.lat = c.lat; q.lng = c.lng; q.lugar = c.nombre + ' · ' + c.zona; }
       if (p.tipo === 'hotel' && st.hotel) { q.lat = st.hotel[0]; q.lng = st.hotel[1]; }
@@ -1822,19 +2173,20 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (RUTA.fecha && hoy < RUTA.fecha) return { hora: hora, t: 'La ruta es el ' + RUTA.fechaTexto.toLowerCase() + ' a las ' + NIVELES[0].hora, id: null };
     if (RUTA.fecha && hoy > RUTA.fecha) return { hora: hora, t: 'Ruta terminada. ¡Qué gran día!', id: null };
     if (m < ini) return { hora: hora, t: 'Empieza en ' + durTxt(ini - m) + ' en ' + NIVELES[0].nombre, id: null };
-    if (m >= fin) return { hora: hora, t: RUTA.epilogo.ahora || '¡Hora del concierto!', id: 'final' };
+    if (m >= fin) return { hora: hora, t: RUTA.epilogo.ahora || '¡Ruta terminada!', id: 'final' };
     var i = 0;
     NIVELES.forEach(function (p, k) { if (m >= minutos(p.hora)) i = k; });
     var p = NIVELES[i], sig = NIVELES[i + 1];
     var hasta = sig ? minutos(sig.hora) : fin;
     var tarde = siguiente() && NIVELES.indexOf(siguiente()) < i;
     var desde = minutos(p.hora);
-    return { hora: hora, t: 'Toca: ' + p.nombre + ' · quedan ' + durTxt(hasta - m) + (tarde ? ' · vais con retraso' : ''), id: p.id, frac: Math.max(0, Math.min(1, (hasta - m) / Math.max(1, hasta - desde))), queda: hasta - m };
+    return { hora: hora, t: 'Toca: ' + p.nombre + ' · quedan ' + durTxt(hasta - m) + (tarde ? ' · vais con retraso' : ''), nombre: p.nombre, tarde: !!tarde, id: p.id, frac: Math.max(0, Math.min(1, (hasta - m) / Math.max(1, hasta - desde))), queda: hasta - m };
   }
   function reloj() {
     var a = ahora(), f = a.frac == null ? 1 : a.frac;
-    $('#reloj-h').textContent = a.hora;
-    $('#reloj-t').textContent = a.t;
+    $('#reloj-h').textContent = a.hora + ' h';
+    $('#reloj-t').textContent = a.nombre && a.queda != null ? 'Ahora: ' + a.nombre + ' · quedan ' + durTxt(a.queda) : a.t;
+    $('#reloj-tag').hidden = !a.tarde;
     /* cuenta atrás: el anillo se vacía y se desvanece hasta la siguiente parada */
     var anillo = $('#reloj-anillo');
     anillo.style.strokeDashoffset = String(Math.round((1 - f) * 100));
@@ -1897,23 +2249,26 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     var hecho = superado(p.id), sig = siguiente();
     return '<span class="mk n' + p.nivel + ' ruta' + (hecho ? ' ok' : '') + (sig && sig.id === p.id ? ' sig' : '') + '">' + (hecho ? ico('bandera') : (p.tipo === 'hotel' ? ico('hotel') : p.n)) + '</span>';
   }
-  function marcas2(id) {
-    var m = J.m[id] || {};
-    return '<span class="marcas2"><span class="mm' + (m.llegada ? ' on' : '') + '" title="Llegada">' + ico('pin') + '</span><span class="mm' + (m.reto ? ' on' : '') + '" title="Reto">' + ico('camara') + '</span></span>';
+  var RETOS = {
+    foto: { nombre: 'Reto de foto', icono: 'camara', ejemplo: 'Foto juntos en este sitio' },
+    juego: { nombre: 'Reto de juego', icono: 'puzle', ejemplo: 'Piedra, papel o tijera: quien pierda invita al café' },
+    busqueda: { nombre: 'Reto de búsqueda', icono: 'lupa', ejemplo: 'Encontrad algo dorado y hacedle una foto' }
+  };
+  var retoDe = function (p) { return RETOS[p.retoTipo] || RETOS.foto; };
+  var sinLugar = function (p) { return p.lat == null && p.tipo !== 'hotel'; };
+  function marcas2(p) {
+    var m = J.m[p.id] || {}, r = retoDe(p);
+    return '<span class="marcas2">' + (sinLugar(p) ? '' : '<span class="mm' + (m.llegada ? ' on' : '') + '" title="Llegada">' + ico('pin') + '</span>') +
+      '<span class="mm' + (m.reto ? ' on' : '') + '" title="' + r.nombre + '">' + ico(r.icono) + '</span></span>';
   }
 
-  function nombreEquipo() {
-    var n = J.equipo.filter(Boolean);
-    if (!n.length) return RUTA.juego;
-    return n.join(' y ');
-  }
   function hud() {
     var xp = xpTotal(), r = rango(xp);
     $('#hud-rango').textContent = r.nombre;
     $('#hud-xp').textContent = xp + ' XP · Ruta ' + MODOS[J.modo].nombre.toLowerCase();
     $('#hud-barra').style.width = (r.hasta ? Math.round((xp - r.desde) / (r.hasta - r.desde) * 100) : 100) + '%';
     $('#hud-ban').textContent = banderas() + '/' + NIVELES.length;
-    $('#hud-equipo').textContent = nombreEquipo();
+    $('#hud-ruta').textContent = RUTA.juego;
   }
 
   function carrusel() {
@@ -1922,7 +2277,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       var ok = superado(p.id), es = sig && sig.id === p.id;
       return '<button type="button" class="carta' + (ok ? ' ok' : '') + (es ? ' sig' : '') + '" data-nivel="' + p.id + '">' +
         '<span class="carta-ilu">' + iluDe(p) + '<span class="chip">' + p.hora + '</span>' + (ok ? '<span class="sello">' + ico('bandera') + '</span>' : '') + '</span>' +
-        '<span class="carta-txt"><strong>' + esc(p.nombre) + '</strong><span class="carta-pie">' + marcas2(p.id) +
+        '<span class="carta-txt"><strong>' + esc(p.nombre) + '</strong><span class="carta-pie">' + marcas2(p) +
         '<span class="nv nv' + p.nivel + '">' + (ok ? 'Coronado' : (es ? 'Siguiente' : NIVEL[p.nivel])) + '</span></span></span><span class="ahora-t">Ahora</span></button>';
     }).join('') +
     '<button type="button" class="carta final" data-hoja="logros"><span class="carta-ilu">' + (ILU[RUTA.epilogo.ilu] || ILU.final) + '<span class="chip">' + RUTA.epilogo.hora + '</span></span>' +
@@ -1938,6 +2293,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   function nivelHtml(p) {
     var g = juegoDe(p), m = J.m[p.id] || {};
     var dist = gps.pos && p.lat != null ? andando(gps.pos, p) : null;
+    var libre = sinLugar(p), primero = NIVELES[0] && NIVELES[0].id === p.id, rt = retoDe(p);
     var lleg = m.llegada ? '<p class="hecho-t">' + ico('check') + 'OK · ¡Dentro del círculo!</p>'
       : '<p>' + (dist != null ? 'Estáis a ' + metros(dist) + ' · ' + aPie(dist) + ' min. ' : (p.tramo ? 'Desde la parada anterior: ' + aPie(p.tramo) + ' min a pie. ' : '')) + 'Con «Sígueme», al entrar en el círculo de ' + RADIO + ' m se pone OK solo.</p>' +
         '<button type="button" class="pill" data-a="llegada" data-id="' + p.id + '">' + ico('pin') + 'Estamos aquí</button>';
@@ -1957,9 +2313,10 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
         '<p class="tipo">' + ico(p.tipo) + TIPO[p.tipo] + ' · <span class="nv nv' + p.nivel + '">' + NIVEL[p.nivel] + '</span> · Insignia <strong class="dorado-t">' + esc(g.insignia || '') + '</strong></p>' +
         '<h2 id="hoja-t">' + esc(p.nombre) + '</h2>' + (p.lugar ? '<p class="lugar">' + esc(p.lugar) + '</p>' : '') +
         '<p class="relato">' + esc(p.texto) + '</p>' + extra +
+        (libre ? '<p class="nota libre">' + ico('camara') + (primero ? 'La ruta comienza con un desayuno. No hay que ir a ningún sitio: desayunad donde queráis y haced la foto. Si activáis la ubicación, la ruta os guía desde donde estéis hasta el primer punto.' : 'Aquí no hay que ir a ningún sitio concreto: hacedlo donde queráis y coronad el nivel con la foto.') + '</p>' : '') +
         '<ul class="misiones">' +
-          mision('bandera', 'Llevad la bandera hasta aquí', XP.llegada, m.llegada, lleg) +
-          mision('camara', 'Coronad el nivel', XP.reto, m.reto, reto) +
+          (libre ? '' : mision('bandera', 'Llevad la bandera hasta aquí', XP.llegada, m.llegada, lleg)) +
+          mision(rt.icono, p.retoTipo ? rt.nombre + ': coronad el nivel' : 'Coronad el nivel', XP.reto, m.reto, reto) +
         '</ul>' +
       '</div>' +
       '<div class="hoja-pie">' +
@@ -1993,13 +2350,18 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       '</div>';
   }
 
+  function totalRuta() {
+    if (!NIVELES.length) return '';
+    var ini = NIVELES[0].hora, fin = NIVELES[NIVELES.length - 1].hora;
+    return '<p class="res-total">Ruta total <strong>' + durTxt(Math.max(0, minutos(fin) - minutos(ini))) + '</strong> · de ' + ini + ' a ' + fin + ' h</p>';
+  }
   function resumenHtml() {
     var a = ahora(), hechos = banderas(), xp = xpTotal(), f = a.frac == null ? 1 : a.frac;
-    var cambiadas = NIVELES.some(function (p) { return p.hora !== p.horaPdf; });
+    var cambiadas = NIVELES.some(function (p) { return p.hora !== p.horaBase; });
     return '<div class="hoja-cuerpo resumen"><div class="res-cab"><h2 id="hoja-t">Cómo vais</h2><button type="button" class="redondo" data-cerrar="1" aria-label="Cerrar">' + ico('cerrar') + '</button></div>' +
       '<div class="res-reloj"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="fondo" cx="20" cy="20" r="15.9"/><circle class="arco" cx="20" cy="20" r="15.9" pathLength="100" style="stroke-dashoffset:' + Math.round((1 - f) * 100) + ';opacity:' + (0.25 + 0.75 * f).toFixed(2) + '"/></svg>' +
-        '<div><time>' + a.hora + '</time><p>' + esc(a.t) + '</p></div></div>' +
-      '<div class="stats"><span><strong>' + hechos + '/' + NIVELES.length + '</strong>banderas</span><span><strong>' + xp + '</strong>XP</span><span><strong>' + esc(MODOS[J.modo].nombre) + '</strong>ruta</span></div>' +
+        '<div><time>' + a.hora + ' h</time><p>' + esc(a.t) + '</p>' + totalRuta() + '</div></div>' +
+      '<div class="stats"><span><strong>' + hechos + '/' + NIVELES.length + '</strong>banderas</span><span><strong>' + xp + '</strong>XP</span><span><strong>' + esc(MODOS[J.modo].nombre) + '</strong>tipo de ruta</span></div>' +
       '<div class="xp grande"><span style="width:' + Math.round(hechos / NIVELES.length * 100) + '%"></span></div>' +
       '<h3 class="punto">Itinerario</h3><p class="nota">Si cambia el plan, tocad una hora: las paradas siguientes se ajustan solas al nuevo horario.</p>' +
       '<ul class="itin">' + NIVELES.map(function (p) {
@@ -2009,16 +2371,16 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
         else est = '<span class="est-pen">' + (a.id === p.id ? 'Toca ahora' : 'Pendiente') + '</span>';
         return '<li class="' + (a.id === p.id ? 'ahora' : '') + '">' +
           '<input type="time" value="' + p.hora + '" data-hora="' + p.id + '" aria-label="Hora de ' + esc(p.nombre) + '">' +
-          '<button type="button" class="itin-n" data-nivel="' + p.id + '">' + circulo(p) + '<span><strong>' + esc(p.nombre) + '</strong>' + est + (p.extra ? '<small>Añadida por vosotros</small>' : (p.hora !== p.horaPdf ? '<small>En el PDF: ' + p.horaPdf + '</small>' : '')) + '</span></button>' +
+          '<button type="button" class="itin-n" data-nivel="' + p.id + '">' + circulo(p) + '<span><strong>' + esc(p.nombre) + '</strong>' + est + (p.extra ? '<small>Añadida por vosotros</small>' : (p.hora !== p.horaBase ? '<small>Hora original: ' + p.horaBase + '</small>' : '')) + '</span></button>' +
           '<button type="button" class="quitar" data-quitar="' + p.id + '" aria-label="Quitar ' + esc(p.nombre) + '">' + ico('cerrar') + '</button></li>';
       }).join('') + '<li class="fin"><span class="itin-h">' + RUTA.epilogo.hora + '</span><span>' + esc(RUTA.epilogo.titulo) + '</span></li></ul>' +
       (pendientesPasadas().length ? '<button type="button" class="pill activa" data-a="dar-hechas">' + ico('bandera') + 'Dar por hechas las ' + pendientesPasadas().length + ' paradas anteriores</button>' : '') +
       '<div class="acciones"><button type="button" class="pill activa" data-a="anadir">' + ico('mas') + 'Añadir parada</button>' +
-      (cambiadas ? '<button type="button" class="pill" data-a="horas-pdf">' + ico('reiniciar') + 'Volver al horario ' + DELPDF + '</button>' : '') + '</div>' +
+      (cambiadas ? '<button type="button" class="pill" data-a="horas-base">' + ico('reiniciar') + 'Volver al horario original</button>' : '') + '</div>' +
       (quitadas().length ? '<h3 class="punto">Paradas quitadas</h3><ul class="itin">' + quitadas().map(function (p) {
         return '<li class="quitada"><span class="itin-h">' + p.hora + '</span><span class="itin-n"><span><strong>' + esc(p.nombre) + '</strong></span></span><button type="button" class="pill" data-recuperar="' + p.id + '">Recuperar</button></li>';
       }).join('') + '</ul><button type="button" class="pill activa" data-a="recuperar-todas">' + ico('reiniciar') + 'Recuperar todas (ruta original)</button>' : '') +
-      '<h3 class="punto">Copia de seguridad</h3><p class="nota">Guardad una copia de vuestro progreso y fotos en Archivos de vez en cuando. Si se pierde, se recupera desde aquí.</p>' +
+      '<h3 class="punto">Copia de seguridad</h3><p class="nota">Guardad de vez en cuando una copia del progreso de todas vuestras rutas, con las fotos. Se puede pasar a otro móvil: al recuperarla, cada ruta vuelve a su sitio.</p>' +
       '<div class="acciones"><button type="button" class="pill activa" data-a="copia">' + ico('check') + 'Guardar copia</button>' +
       '<label class="pill">' + ico('reiniciar') + 'Recuperar copia<input type="file" accept=".json,application/json" data-restaurar="1" hidden></label></div>' +
     '</div>';
@@ -2028,8 +2390,20 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (RUTA.fecha && hoyISO() !== RUTA.fecha) return [];
     return NIVELES.filter(function (p, i) { var sig = NIVELES[i + 1]; return !superado(p.id) && sig && minutos(sig.hora) <= m; });
   }
+  /* La copia lleva la partida de todas las rutas empezadas (y todas las fotos);
+     al recuperarla, cada ruta vuelve a su sitio, sea cual sea la ruta abierta */
+  var CLAVES_RUTA = ['juego2', 'comida', 'hotel'];
   function hacerCopia() {
-    var datos = { app: 'mi-ruta', ruta: RUTA.id, fecha: new Date().toISOString(), juego: J, comida: st.comida, hotel: st.hotel, fotos: FOTOS };
+    guardarJ();
+    var rutas = {};
+    Object.keys(RUTAS).forEach(function (id) {
+      var r = {};
+      CLAVES_RUTA.forEach(function (k) {
+        try { var v = localStorage.getItem('miruta:' + id + ':' + k); if (v) r[k] = JSON.parse(v); } catch (e) { /* nada */ }
+      });
+      if (r.juego2) rutas[id] = r;
+    });
+    var datos = { app: 'mi-ruta', version: 2, fecha: new Date().toISOString(), rutas: rutas, fotos: FOTOS };
     var nombre = 'mi-ruta-copia-' + hoyISO() + '.json', blob = new Blob([JSON.stringify(datos)], { type: 'application/json' });
     try {
       var f = new File([blob], nombre, { type: 'application/json' });
@@ -2047,16 +2421,30 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     lector.onload = function () {
       try {
         var d = JSON.parse(lector.result);
-        if (!d || d.app !== 'mi-ruta' || !d.juego) throw new Error('no');
-        J = d.juego; J.horas = J.horas || {}; J.extra = J.extra || []; J.quitadas = J.quitadas || {}; guardarJ();
-        if (d.comida) { st.comida = d.comida; guardar('comida', d.comida); }
-        if (d.hotel) { st.hotel = d.hotel; guardar('hotel', d.hotel); }
+        if (!d || d.app !== 'mi-ruta') throw new Error('no');
+        /* copias antiguas: una sola ruta */
+        var rutas = d.rutas || (d.juego && d.ruta ? (function () { var o = {}; o[d.ruta] = { juego2: d.juego, comida: d.comida, hotel: d.hotel }; return o; })() : null);
+        if (!rutas) throw new Error('no');
+        var n = 0;
+        Object.keys(rutas).forEach(function (id) {
+          if (!RUTAS[id] || !rutas[id] || !rutas[id].juego2) return;
+          CLAVES_RUTA.forEach(function (k) {
+            if (rutas[id][k] != null) { try { localStorage.setItem('miruta:' + id + ':' + k, JSON.stringify(rutas[id][k])); } catch (e) { /* nada */ } }
+          });
+          n++;
+        });
         Object.keys(d.fotos || {}).forEach(function (k) { guardarFoto(k, d.fotos[k]); });
-        refrescar(); moverEquipo(posEquipo(), false); aviso('Copia recuperada');
+        if (!n) throw new Error('no');
+        /* la ruta abierta se vuelve a leer de su sitio */
+        J = leer('juego2', J); J.horas = J.horas || {}; J.extra = J.extra || []; J.quitadas = J.quitadas || {}; J.m = J.m || {};
+        st.comida = leer('comida', st.comida); st.hotel = leer('hotel', st.hotel);
+        refrescar(); moverEquipo(posEquipo(), false);
+        aviso(n === 1 ? 'Copia recuperada: 1 ruta' : 'Copia recuperada: ' + n + ' rutas');
       } catch (e) { aviso('Ese archivo no es una copia de Mi Ruta'); }
     };
     lector.readAsText(file);
   }
+
   function quitadas() {
     var expres = J.modo === 'expres';
     return RUTA.paradas.filter(function (p) { return !expres || (JUEGO[p.id] || {}).expres; }).map(function (p) { return Object.assign({}, p, expres ? { hora: JUEGO[p.id].expres } : {}); })
@@ -2069,7 +2457,13 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       '<p class="nota">La habéis colocado en el mapa. Ponedle nombre y hora; entra en el juego como un nivel más.</p>' +
       '<form class="equipo" id="form-nueva"><label class="jug">Nombre<input id="nueva-nombre" type="text" maxlength="40" required placeholder="Por ejemplo: Café de la plaza"></label>' +
       '<label class="jug">Hora<input id="nueva-hora" type="time" required value="' + pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60) + '"></label>' +
-      '<label class="jug">Reto (opcional)<input id="nueva-reto" type="text" maxlength="80" placeholder="Foto juntos en este sitio"></label>' +
+      '<fieldset class="elige"><legend>Tipo de reto</legend>' + Object.keys(RETOS).map(function (k, i) {
+        return '<label class="pill"><input type="radio" name="nueva-tipo" value="' + k + '"' + (i ? '' : ' checked') + '>' + ico(RETOS[k].icono) + RETOS[k].nombre + '</label>';
+      }).join('') + '</fieldset>' +
+      '<label class="jug">Reto (opcional)<input id="nueva-reto" type="text" maxlength="80" placeholder="' + RETOS.foto.ejemplo + '"></label>' +
+      '<fieldset class="elige importancia"><legend>Importancia</legend>' + [[1, 'Si da tiempo'], [2, 'Recomendada'], [3, 'Imprescindible']].map(function (n) {
+        return '<label class="pill"><input type="radio" name="nueva-nivel" value="' + n[0] + '"' + (n[0] === 1 ? ' checked' : '') + '><span class="mk n' + n[0] + ' ruta" aria-hidden="true"></span>' + n[1] + '</label>';
+      }).join('') + '</fieldset>' +
       '<button type="submit" class="pill activa grande">' + ico('bandera') + 'Añadir al juego</button></form></div>';
   }
   function retraso(real, plan) {
@@ -2080,7 +2474,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   function fijarHora(id, hhmm) {
     if (!/^\d{2}:\d{2}$/.test(hhmm)) return;
     var p = PUNTOS[id]; if (!p) return;
-    if (hhmm === p.horaPdf) delete J.horas[J.modo + ':' + id]; else J.horas[J.modo + ':' + id] = hhmm;
+    if (hhmm === p.horaBase) delete J.horas[J.modo + ':' + id]; else J.horas[J.modo + ':' + id] = hhmm;
   }
   /* Cambiar una hora mueve también todas las paradas siguientes */
   function cambiarHora(id, hhmm) {
@@ -2100,7 +2494,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     return '<div class="modos" role="group" aria-label="Elegir ruta">' + Object.keys(MODOS).map(function (k) {
       var n = RUTA.paradas.filter(function (p) { return k === 'completa' || (JUEGO[p.id] || {}).expres; }).length;
       return '<button type="button" class="modo" data-modo="' + k + '" aria-pressed="' + (J.modo === k) + '"><strong>' + MODOS[k].nombre + '</strong><span>' + MODOS[k].horas + ' · ' + n + ' paradas</span>' +
-        '<small>' + (k === 'expres' ? 'Solo las prioridades ' + DELPDF + ' y la comida' : 'El itinerario entero ' + DELPDF) + '</small></button>';
+        '<small>' + (k === 'expres' ? 'Solo las paradas imprescindibles y la comida' : 'El itinerario entero') + '</small></button>';
     }).join('') + '</div>';
   }
 
@@ -2157,6 +2551,8 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if ((J.m[id] || {})[campo]) return;
     var antes = superado(id), xpAntes = xpTotal();
     mis(id)[campo] = 1;
+    var pl = PUNTOS[id];
+    if (campo === 'reto' && pl && sinLugar(pl)) mis(id).llegada = 1; /* parada sin lugar: con el reto basta */
     if (campo === 'llegada' || (campo === 'reto' && !mis(id).hora)) { var dd = new Date(); mis(id).hora = pad(dd.getHours()) + ':' + pad(dd.getMinutes()); }
     guardarJ();
     var ganado = xpTotal() - xpAntes;
@@ -2179,7 +2575,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
       return L.point(dx * Math.cos(a) - dy * Math.sin(a) + D / 2, dx * Math.sin(a) + dy * Math.cos(a) + D / 2);
     };
-    /* Autor y escala, como en Mis viajes (fuera del mapa para que no giren) */
+    /* Autor y escala fuera del mapa, para que no giren con él */
     var atr = L.control.attribution({ prefix: 'Autor: <a href="https://github.com/jfolivarl" target="_blank" rel="noopener"><b>Juan Felipe Olivar Londoño</b></a> · <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>' });
     atr._map = mapa; $('#mapa-creditos').appendChild(atr.onAdd(mapa));
     var esc = L.control.scale({ imperial: false, maxWidth: 100 });
@@ -2202,13 +2598,26 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     ponerBase(leer('base', 'azul'));
     capa = L.layerGroup().addTo(mapa);
     mapa.on('click', function (ev) {
-      if (!st.modoHotel) return;
       var punto = [+ev.latlng.lat.toFixed(5), +ev.latlng.lng.toFixed(5)];
+      if (!st.modoHotel) { if ($('#menu-capas').hidden) marcaNueva(punto); return; }
+      quitarMarcaNueva();
       if (st.modoHotel === 'nueva') { st.nueva = punto; modoHotel(false); abrir('nueva'); return; }
       st.hotel = punto;
       guardar('hotel', st.hotel); modoHotel(false); aviso('Hotel guardado'); refrescar();
     });
     gestos();
+  }
+
+  /* Al tocar el mapa aparece una marca con «Añadir parada»; al tocarla se abre el formulario */
+  var nuevaMarca = null;
+  function quitarMarcaNueva() { if (nuevaMarca) { nuevaMarca.remove(); nuevaMarca = null; } }
+  function marcaNueva(punto) {
+    quitarMarcaNueva();
+    nuevaMarca = L.marker(punto, {
+      icon: L.divIcon({ className: 'mk-caja', html: '<span class="nueva-aqui"><span class="nueva-pin"></span><span class="nueva-t">' + ico('mas') + 'Añadir parada</span></span>', iconSize: [0, 0], iconAnchor: [0, 0] }),
+      keyboard: true, title: 'Añadir parada aquí', zIndexOffset: 4000
+    }).addTo(mapa);
+    nuevaMarca.on('click', function () { st.nueva = punto; quitarMarcaNueva(); abrir('nueva'); });
   }
 
   /* ---------- Norte y giro del mapa ---------- */
@@ -2227,7 +2636,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     m.style.setProperty('--rot', ROT + 'deg');
     $('#norte').style.setProperty('--rot', ROT + 'deg');
     $('#norte').classList.toggle('girado', Math.abs(ROT) > 0.5);
-    $('#norte').setAttribute('aria-label', Math.abs(ROT) > 0.5 ? 'Volver a orientar al norte' : 'Norte arriba');
+    $('#norte').setAttribute('aria-label', 'Norte arriba y a vuestra posición');
     pintarRumbo();
     guiar();
   }
@@ -2325,7 +2734,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   }
   function crearEquipo() {
     if (!mapa || equipo) return;
-    var html = '<span class="yo"><svg class="yo-cono" viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="cono-l" x1="40" y1="30" x2="40" y2="3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2F8CFF"/><stop offset="1" stop-color="#2F8CFF" stop-opacity="0"/></linearGradient></defs><path class="cono-linea" d="M40 29V3"/><path class="cono-arco" d="M28.43 26.21A18 18 0 0 1 51.57 26.21"/><path class="cono-arco2" d="M27 17.48A26 26 0 0 1 53 17.48"/></svg><svg class="yo-bandera" viewBox="0 0 26 34" aria-hidden="true"><path class="mastil" d="M9 31V5"/><circle class="pomo" cx="9" cy="4" r="2.4"/><path class="tela" d="M10.5 6.5L24 11.5 10.5 16.5z"/></svg><span class="yo-punto"></span><span class="yo-ok">OK</span></span>';
+    var html = '<span class="yo"><svg class="yo-cono" viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="cono-g" cx="40" cy="40" r="36" gradientUnits="userSpaceOnUse"><stop offset=".2" stop-color="#2F6BFF" stop-opacity=".9"/><stop offset="1" stop-color="#2F6BFF" stop-opacity="0"/></radialGradient></defs><path class="cono-haz" d="M40 40L25.4 7.1A36 36 0 0 1 54.6 7.1Z"/></svg><svg class="yo-bandera" viewBox="0 0 26 34" aria-hidden="true"><path class="mastil" d="M9 31V5"/><circle class="pomo" cx="9" cy="4" r="2.4"/><path class="tela" d="M10.5 6.5L24 11.5 10.5 16.5z"/></svg><span class="yo-punto"></span><span class="yo-ok">OK</span></span>';
     equipo = L.marker(posEquipo(), { icon: L.divIcon({ className: 'mk-caja', html: html, iconSize: [40, 44], iconAnchor: [12, 34] }), interactive: false, keyboard: false, zIndexOffset: 3000 }).addTo(mapa);
   }
   function moverEquipo(dest, animar) {
@@ -2388,7 +2797,8 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   var seguirGps = function () { return gps.id !== null && gps.seguir; };
   function botones() {
     $('#b-sigue').setAttribute('aria-pressed', String(gps.id !== null));
-    $('#b-sigue span').textContent = gps.id !== null && !gps.seguir ? 'Centrar' : 'Sígueme';
+    $('#b-sigue span').textContent = 'Sígueme';
+    $('#b-sigue').classList.toggle('activa', gps.id !== null);
   }
   function objetivo() {
     if (gps.objetivo && PUNTOS[gps.objetivo]) return PUNTOS[gps.objetivo];
@@ -2440,7 +2850,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       if (!rt || nav.dest !== o.id) { nav.fallo = true; guiar(); return; }
       nav.fallo = false;
       nav.ruta = rt.geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
-      nav.pasos = rt.legs[0].steps.map(function (s) { return { lat: s.maneuver.location[1], lng: s.maneuver.location[0], tipo: s.maneuver.type, mod: s.maneuver.modifier || 'straight', nombre: s.name || '' }; });
+      nav.pasos = rt.legs[0].steps.map(function (s) { return { lat: s.maneuver.location[1], lng: s.maneuver.location[0], tipo: s.maneuver.type, mod: s.maneuver.modifier || 'straight', nombre: s.name || '', dist: s.distance || 0 }; });
       nav.paso = Math.min(1, nav.pasos.length - 1);
       guiar();
     }).catch(function () { clearTimeout(corte); nav.pidiendo = false; nav.fallo = true; nav.ultimo = Date.now(); guiar(); });
@@ -2466,7 +2876,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     var o = objetivo();
     if (!o) { pintarNav('m-llegada', '¡Ruta completada!', 'Todas las paradas hechas', '', null); if (gps.guia) gps.guia.setLatLngs([]); return; }
     var total = andando(gps.pos, o);
-    $('#nav-abrir').dataset.hoja = 'nivel-' + o.id;
+    nav.o = o;
     var resumen = o.nombre + ' · ' + metros(total) + ' · ' + aPie(total) + ' min';
     /* pedir ruta por calles si cambia el destino o nos salimos de ella */
     if (nav.dest !== o.id) { nav.ruta = null; nav.pasos = []; pedirRuta(o); }
@@ -2478,6 +2888,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       while (nav.paso < nav.pasos.length - 1 && recta(gps.pos, nav.pasos[nav.paso]) < 18) nav.paso++;
       var p = nav.pasos[nav.paso], dp = recta(gps.pos, p), sig = nav.pasos[nav.paso + 1];
       var calle = p.nombre ? ' por ' + p.nombre : '';
+      pintarLista();
       if (p.tipo === 'arrive') { pintarNav('m-llegada', dp < 25 ? '¡Habéis llegado!' : 'Llegáis en ' + metros(dp), o.nombre, resumen, null); return; }
       var giro = GIROS[p.mod] || GIROS.straight;
       if (dp <= 45) pintarNav(giro[0], giro[1], 'En ' + metros(dp) + calle, resumen, null);
@@ -2485,6 +2896,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       if (sig && dp <= 45 && sig.tipo !== 'arrive') $('#nav-d').textContent = 'Después: ' + (GIROS[sig.mod] || GIROS.straight)[1].toLowerCase() + (sig.nombre ? ' por ' + sig.nombre : '') + ' · ' + resumen;
     } else {
       /* sin ruta por calles: flecha de brújula hacia el destino */
+      pintarLista();
       gps.guia.setStyle({ dashArray: '6 8' });
       gps.guia.setLatLngs([[gps.pos.lat, gps.pos.lng], [o.lat, o.lng]]);
       var rb = rumbo(gps.pos, o), rel = rumboDisp != null ? rb - rumboDisp : rb + ROT;
@@ -2492,13 +2904,27 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     }
   }
   setInterval(function () { if (gps.id !== null && nav.ruta === null && rumboDisp != null) guiar(); }, 1000);
+  /* Lista completa de indicaciones hasta el destino */
+  function pintarLista() {
+    var caja = $('#nav-lista'), o = nav.o;
+    if (caja.hidden || !o) return;
+    var pasos = nav.ruta && nav.pasos.length > 1 ? nav.pasos.slice(Math.max(1, nav.paso)) : [];
+    var html = '<p class="nav-lista-t">' + ico('ruta') + 'Cómo llegar a <strong>' + esc(o.nombre) + '</strong></p>';
+    if (!pasos.length) html += '<p class="nota">' + (nav.pidiendo ? 'Calculando la ruta por calles…' : 'Sin ruta por calles: seguid la flecha, que apunta al destino.') + '</p>';
+    else html += '<ol>' + pasos.map(function (s, i) {
+      var g = s.tipo === 'arrive' ? ['m-llegada', 'Llegáis a ' + o.nombre] : (GIROS[s.mod] || GIROS.straight);
+      return '<li' + (i === 0 ? ' class="ya"' : '') + '><span class="nav-mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#' + g[0] + '"/></svg></span><span><strong>' + g[1] + (s.nombre && s.tipo !== 'arrive' ? ' por ' + esc(s.nombre) : '') + '</strong>' + (s.dist > 5 && s.tipo !== 'arrive' ? '<small>y seguid ' + metros(s.dist) + '</small>' : '') + '</span></li>';
+    }).join('') + '</ol>';
+    html += '<button type="button" class="pill" data-hoja="nivel-' + o.id + '">' + ico('info') + 'Ver la parada</button>';
+    caja.innerHTML = html;
+  }
   function gpsOk(pos) {
     if (!mapa) return;
     var ll = [pos.coords.latitude, pos.coords.longitude], acc = pos.coords.accuracy || 30;
     gps.pos = { lat: ll[0], lng: ll[1] };
     if (pos.coords.heading != null && !isNaN(pos.coords.heading) && (pos.coords.speed || 0) > 0.4) curso = pos.coords.heading;
     pintarRumbo();
-    if (!gps.halo) gps.halo = L.circle(ll, { radius: acc, color: '#1DA0AB', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(mapa);
+    if (!gps.halo) gps.halo = L.circle(ll, { radius: acc, color: '#2F8CFF', weight: 1, opacity: 0.5, fillColor: '#2F8CFF', fillOpacity: 0.12, interactive: false }).addTo(mapa);
     else gps.halo.setLatLng(ll).setRadius(acc);
     cancelAnimationFrame(animEquipo); equipo.setLatLng(ll);
     var el = equipo.getElement(); if (el) el.firstChild.classList.add('gps');
@@ -2517,7 +2943,6 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   }
   function gpsError(err) { aviso(err && err.code === 1 ? 'Permite la ubicación en Ajustes › Privacidad › Localización' : 'Buscando señal GPS…'); }
   function alternarGps() {
-    if (gps.id !== null && !gps.seguir) { gps.seguir = true; if (gps.pos) mapa.setView([gps.pos.lat, gps.pos.lng], 17); botones(); return; }
     if (gps.id !== null) {
       navigator.geolocation.clearWatch(gps.id); gps.id = null; gps.objetivo = null;
       ['halo', 'guia'].forEach(function (k) { if (gps[k]) { gps[k].remove(); gps[k] = null; } });
@@ -2532,7 +2957,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     gps.seguir = true;
     try { gps.id = navigator.geolocation.watchPosition(gpsOk, gpsError, { enableHighAccuracy: true, maximumAge: 4000, timeout: 20000 }); }
     catch (e) { gps.id = null; aviso('GPS no disponible aquí'); }
-    if (gps.id !== null) aviso('Os sigo hasta el siguiente nivel');
+    if (gps.id !== null) aviso('Ubicación activada · toca la N para volver a vuestra posición');
     botones(); guiar();
   }
 
@@ -2557,9 +2982,6 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     refrescar(); $('#niveles').scrollLeft = 0; moverEquipo(posEquipo(), false); encuadrar();
     aviso('Ruta ' + MODOS[m].nombre + ' · ' + MODOS[m].horas);
   }
-  function filaJugador(nombre, i) {
-    return '<label class="jug">Jugador ' + (i + 1) + '<input type="text" maxlength="20" autocomplete="off" value="' + esc(nombre) + '" placeholder="' + (i === 0 ? 'Tu nombre' : 'Su nombre') + '"></label>';
-  }
   /* ---------- Mis rutas: cuadro de mando inicial ---------- */
   function hoyISO() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function diasHasta(iso) { return Math.round((new Date(iso + 'T12:00') - new Date(hoyISO() + 'T12:00')) / 864e5); }
@@ -2570,7 +2992,23 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (h < r.desde) { var n = diasHasta(r.desde); return { k: 'pronto', t: n === 1 ? 'Mañana' : 'Faltan ' + n + ' días' }; }
     return { k: 'pasada', t: 'Terminada' };
   }
-  var filtroPais = '';
+  var filtroPais = '', confirmarPartida = null;
+  function empezada(id) {
+    if (id === RUTA.id) return !!J.empezado;
+    try { var v = JSON.parse(localStorage.getItem('miruta:' + id + ':juego2') || 'null'); return !!(v && v.empezado); } catch (e) { return false; }
+  }
+  function reiniciarPartida(id) {
+    ['juego2', 'comida'].forEach(function (k) { try { localStorage.removeItem('miruta:' + id + ':' + k); } catch (e) { /* nada */ } });
+    var ids = ((RUTAS[id] || {}).paradas || []).map(function (p) { return p.id; });
+    if (id === RUTA.id) ids = ids.concat((J.extra || []).map(function (p) { return p.id; }));
+    var fin = function () { if (id === RUTA.id) location.reload(); else { confirmarPartida = null; tarjetas(); aviso('Partida reiniciada'); } };
+    try {
+      if (!db) { fin(); return; }
+      var tx = db.transaction('fotos', 'readwrite'), os = tx.objectStore('fotos');
+      ids.forEach(function (pid) { os.delete(pid); });
+      tx.oncomplete = fin; tx.onerror = fin;
+    } catch (e) { fin(); }
+  }
   var BANDERITA = {
     'España': '<rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/>',
     'Francia': '<rect width="10" height="20" fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ef4135"/>',
@@ -2590,13 +3028,9 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     }).join('');
     $('#tarjetas').innerHTML = CATALOGO.filter(function (r) { return !filtroPais || (r.pais || []).indexOf(filtroPais) >= 0; }).map(function (r) {
       var e = estadoRuta(r), es = toca && toca.id === r.id;
-      var boton = r.dias
-        ? '<span class="dias-t">Elegid el día</span>' + r.dias.map(function (d) {
-          return '<button type="button" class="pill' + (d.id === RUTA.id || (!r.dias.some(function (x) { return x.id === RUTA.id; }) && RUTAS[d.id].fecha === hoyISO()) ? ' activa' : '') + ' grande" data-a="entrar" data-id="' + d.id + '">' + ico('bandera') + esc(d.t) + (d.id === RUTA.id && J.empezado ? ' · Continuar' : '') + '</button>';
-        }).join('')
-        : r.lista
+      var boton = r.lista
         ? '<button type="button" class="pill activa grande" data-a="entrar" data-id="' + r.id + '">' + ico('bandera') + (r.id === RUTA.id && J.empezado ? 'Continuar' : 'Entrar') + '</button>' +
-          (r.id === RUTA.id && J.empezado ? '<button type="button" class="pill" data-a="nombres">Cambiar nombres</button>' : '')
+          (empezada(r.id) ? '<button type="button" class="pill peligro" data-a="reiniciar-partida" data-id="' + r.id + '">' + ico('reiniciar') + (confirmarPartida === r.id ? 'Pulsa otra vez para empezar de cero' : 'Reiniciar partida') + '</button>' : '')
         : '<button type="button" class="pill grande" disabled>' + ico('reloj-arena') + 'Próximamente</button>';
       return '<article class="tarjeta' + (es ? ' toca' : '') + (r.lista ? '' : ' pronto') + '">' +
         '<div class="tarjeta-ilu">' + ILU[r.ilu] + '<span class="chip">' + e.t + '</span>' + (es ? '<span class="chip toca-t">' + (e.k === 'hoy' ? 'Toca ahora' : 'La siguiente') + '</span>' : '') + '</div>' +
@@ -2613,8 +3047,6 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   function portada(ver) {
     $('#portada').hidden = !ver;
     if (ver) {
-      var lista = [J.equipo[0] || '', J.equipo[1] || ''];
-      $('#jugadores').innerHTML = lista.map(filaJugador).join('');
       $('#portada-modos').innerHTML = selectorModo();
       var d = new Date(), hoy = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
       var cuando = !RUTA.fecha ? 'por ' + RUTA.ciudad : hoy === RUTA.fecha ? 'de hoy' : (hoy < RUTA.fecha ? 'del ' + RUTA.fechaTexto.toLowerCase() : 'del ' + RUTA.fechaTexto.toLowerCase() + ', para recordarlo');
@@ -2658,7 +3090,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
         premio(0, lista.length + ' banderas recuperadas', true); break;
       }
       case 'copia': hacerCopia(); break;
-      case 'anadir': volver(); setTimeout(function () { modoHotel(true, 'nueva'); }, 80); break;
+      case 'anadir': quitarMarcaNueva(); volver(); setTimeout(function () { modoHotel(true, 'nueva'); }, 80); break;
       case 'entrar':
         if (id && id !== RUTA.id && RUTAS[id]) {
           try { localStorage.setItem('miruta:activa', id); sessionStorage.setItem('miruta:entrar', '1'); } catch (e) { /* nada */ }
@@ -2669,22 +3101,26 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
         if (!J.empezado) portada(true);
         if (mapa) { tamMapa(); encuadrar(); }
         break;
-      case 'nombres': mostrarRutas(false); portada(true); break;
       case 'recuperar-todas':
         Object.keys(J.quitadas).forEach(function (k) { if (k.indexOf(J.modo + ':') === 0) delete J.quitadas[k]; });
         guardarJ(); refrescar(); aviso('Ruta original recuperada'); break;
-      case 'horas-pdf':
+      case 'horas-base':
         Object.keys(J.horas).forEach(function (k) { if (k.indexOf(J.modo + ':') === 0) delete J.horas[k]; });
-        guardarJ(); refrescar(); aviso('Horario ' + DELPDF); break;
+        guardarJ(); refrescar(); aviso('Horario original'); break;
+      case 'reiniciar-partida':
+        if (confirmarPartida !== id) { confirmarPartida = id; tarjetas(); break; }
+        reiniciarPartida(id); break;
       case 'reiniciar':
         if (!confirmar) { confirmar = true; pintarHoja('logros'); break; }
-        J = { equipo: J.equipo, empezado: true, modo: J.modo, m: {}, horas: J.horas, extra: J.extra, quitadas: J.quitadas }; guardarJ();
-        FOTOS = {}; try { if (db) db.transaction('fotos', 'readwrite').objectStore('fotos').clear(); } catch (e) { /* nada */ }
+        J = { empezado: true, modo: J.modo, m: {}, horas: J.horas, extra: J.extra, quitadas: J.quitadas }; guardarJ();
+        try { if (db) { var osF = db.transaction('fotos', 'readwrite').objectStore('fotos'); Object.keys(FOTOS).forEach(function (k) { if (PUNTOS[k]) osF.delete(k); }); } } catch (e) { /* nada */ }
+        Object.keys(FOTOS).forEach(function (k) { if (PUNTOS[k]) delete FOTOS[k]; });
         confirmar = false; refrescar(); moverEquipo(posEquipo(), false); aviso('Juego reiniciado'); break;
     }
   });
   document.addEventListener('change', function (ev) {
     var inp = ev.target;
+    if (inp.name === 'nueva-tipo' && RETOS[inp.value]) { $('#nueva-reto').placeholder = RETOS[inp.value].ejemplo; return; }
     if (inp.dataset && inp.dataset.hora) { cambiarHora(inp.dataset.hora, inp.value); return; }
     if (inp.dataset && inp.dataset.restaurar && inp.files && inp.files[0]) { restaurarCopia(inp.files[0]); return; }
     if (!inp.dataset || !inp.dataset.foto || !inp.files || !inp.files[0]) return;
@@ -2699,15 +3135,17 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (ev.target.id !== 'form-nueva') return;
     ev.preventDefault();
     var nombre = $('#nueva-nombre').value.trim().slice(0, 40), hora = $('#nueva-hora').value, reto = $('#nueva-reto').value.trim().slice(0, 80);
+    var tipoR = ($('[name="nueva-tipo"]:checked') || {}).value || 'foto', nivel = +(($('[name="nueva-nivel"]:checked') || {}).value || 1);
+    if (!RETOS[tipoR]) tipoR = 'foto';
+    if ([1, 2, 3].indexOf(nivel) < 0) nivel = 1;
     if (!nombre || !/^\d{2}:\d{2}$/.test(hora) || !st.nueva) return;
     var id = 'extra-' + Date.now().toString(36);
-    J.extra.push({ id: id, extra: true, nombre: nombre, hora: hora, lat: st.nueva[0], lng: st.nueva[1], tipo: 'paseo', nivel: 2, dur: '', texto: 'Parada añadida por vosotros.', reto: reto || 'Foto juntos en este sitio.' });
+    J.extra.push({ id: id, extra: true, nombre: nombre, hora: hora, lat: st.nueva[0], lng: st.nueva[1], tipo: 'paseo', nivel: nivel, retoTipo: tipoR, dur: '', texto: 'Parada añadida por vosotros.', reto: reto || RETOS[tipoR].ejemplo + '.' });
     st.nueva = null; guardarJ();
     volver(); setTimeout(function () { refrescar(); aviso('Añadida: ' + hora + ' · ' + nombre); }, 80);
   });
   $('#form-portada').addEventListener('submit', function (ev) {
     ev.preventDefault();
-    J.equipo = $$('#jugadores input').map(function (i) { return i.value.trim().slice(0, 20); });
     J.empezado = true; guardarJ(); portada(false); hud();
     aviso('¡Que empiece la aventura!');
   });
@@ -2715,21 +3153,37 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   $('#m-logo').addEventListener('click', function () { if (gps.id !== null) { gps.seguir = false; botones(); } encuadrar(); });
   $('#b-ruta').addEventListener('click', function () { if (gps.id !== null) { gps.seguir = false; botones(); } encuadrar(); });
   $('#b-sigue').addEventListener('click', alternarGps);
+  function ampliar(on) {
+    document.body.classList.toggle('mapa-completo', on);
+    $('#b-ampliar').setAttribute('aria-pressed', String(on));
+    $('#b-ampliar span').textContent = on ? 'Reducir' : 'Ampliar';
+    tamMapa();
+  }
+  $('#b-ampliar').addEventListener('click', function () { ampliar(!document.body.classList.contains('mapa-completo')); });
+  $('#nav-abrir').addEventListener('click', function () {
+    var l = $('#nav-lista'), abrirL = l.hidden;
+    l.hidden = !abrirL; $('#nav-abrir').setAttribute('aria-expanded', String(abrirL));
+    $('#nav').classList.toggle('abierta', abrirL); pintarLista();
+  });
   $('#nav-x').addEventListener('click', function () { if (gps.id !== null) { gps.seguir = true; alternarGps(); } });
   $('#b-capas').addEventListener('click', function () { if (!mapa) return; menuCapas($('#menu-capas').hidden); });
   document.addEventListener('pointerdown', function (ev) { if (!$('#menu-capas').hidden && !ev.target.closest('#menu-capas, #b-capas')) menuCapas(false); });
   $('#b-cancelar').addEventListener('click', function () { modoHotel(false); });
   document.addEventListener('pointerdown', function () { document.documentElement.classList.add('tactil'); }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Tab') document.documentElement.classList.remove('tactil'); }, true);
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { if (!$('#rutas').hidden) { mostrarRutas(false); if (!J.empezado) portada(true); return; } if (!$('#menu-capas').hidden) { menuCapas(false); $('#b-capas').focus(); } if (st.modoHotel) modoHotel(false); if (!$('#portada').hidden && J.empezado) portada(false); } });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && document.body.classList.contains('mapa-completo') && !hoja.open) { ampliar(false); return; } if (ev.key === 'Escape') { if (!$('#rutas').hidden) { mostrarRutas(false); if (!J.empezado) portada(true); return; } if (!$('#menu-capas').hidden) { menuCapas(false); $('#b-capas').focus(); } if (st.modoHotel) modoHotel(false); if (!$('#portada').hidden && J.empezado) portada(false); } });
   window.addEventListener('hashchange', rutaHash);
   window.addEventListener('resize', tamMapa);
-  $('#norte').addEventListener('click', function () { girar(0, true); });
+  $('#norte').addEventListener('click', function () {
+    girar(0, true);
+    if (gps.id === null) { alternarGps(); return; }
+    gps.seguir = true; botones();
+    if (gps.pos && mapa) mapa.setView([gps.pos.lat, gps.pos.lng], Math.max(mapa.getZoom(), 17), { animate: !reducido });
+  });
 
   /* ---------- Inicio ---------- */
   $('#portada-ilu').innerHTML = ILU[RUTA.portada] || ILU[(CATALOGO.filter(function (r) { return r.id === RUTA.id; })[0] || {}).ilu] || ILU.portada;
   document.title = 'Mi Ruta · ' + RUTA.juego;
-  $('#portada-pdf').textContent = DELPDF;
   $('#portada-fecha').textContent = RUTA.fechaTexto + ' · ' + RUTA.ciudad;
   $('#portada-t').textContent = RUTA.juego;
   calcular(); hud(); carrusel(); iniciarMapa(); dibujar(); crearEquipo(); encuadrar(); vigilarCartas(); botones();
