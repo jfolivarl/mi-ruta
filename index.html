@@ -119,7 +119,7 @@ button, input { font: inherit; }
 #mapa.anim-giro { transition: transform .35s ease; }
 #mapa .leaflet-marker-icon > * { rotate: calc(var(--rot, 0deg) * -1); }
 #mapa.anim-giro .leaflet-marker-icon > * { transition: rotate .35s ease; }
-.norte-caja { position: absolute; z-index: 1000; left: 10px; bottom: 34px; display: flex; align-items: center; gap: 6px; }
+.norte-caja { position: absolute; z-index: 1002; left: 10px; bottom: 34px; display: flex; align-items: center; gap: 6px; }
 .norte { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border-radius: 50%; background: var(--head); border: 2px solid var(--bandera); cursor: pointer; }
 .norte svg { width: 40px; height: 40px; overflow: visible; transform: rotate(var(--rot, 0deg)); transition: transform .35s ease; }
 .norte .aguja-n { fill: var(--bandera); }
@@ -149,7 +149,7 @@ button, input { font: inherit; }
 .panel-izq .ampliar { background: var(--head); min-height: 32px; padding: 4px 11px; font-size: 12px; }
 .mapa-completo .mapa-zona { position: fixed; inset: 0; z-index: 60; }
 .mapa-completo .hud, .mapa-completo #niveles { visibility: hidden; }
-.herr { position: absolute; z-index: 1000; top: 10px; right: 10px; display: grid; gap: 6px; justify-items: end; }
+.herr { position: absolute; z-index: 1002; top: 10px; right: 10px; display: grid; gap: 6px; justify-items: end; }
 .herr .pill { background: var(--head); min-height: 40px; padding: 6px 13px; font-size: 13px; }
 .herr .pill[aria-pressed="true"] { background: var(--acento); }
 .aviso-hotel { position: absolute; z-index: 1001; left: 10px; right: 10px; bottom: 14px; background: var(--acento); color: #fff; border-radius: 14px; padding: 10px 14px; font-size: 15px; }
@@ -328,7 +328,7 @@ span.insignia { cursor: default; }
 .nueva-t { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; white-space: nowrap; border-radius: 999px; background: var(--acento); color: #fff; font: 500 13px/1 Roboto, sans-serif; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); cursor: pointer; }
 .nueva-t .i { width: 16px; height: 16px; }
 .nav { flex-wrap: wrap; }
-.nav-lista { flex-basis: 100%; max-height: 42vh; overflow-y: auto; border-top: 1px solid var(--line); padding: 10px 4px 4px; display: grid; gap: 10px; }
+.nav-lista { flex-basis: 100%; max-height: 32vh; overflow-y: auto; border-top: 1px solid var(--line); padding: 10px 4px 4px; display: grid; gap: 10px; }
 .nav-lista[hidden] { display: none; }
 .nav-lista-t { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
 .nav-lista-t .i { color: var(--dorado); }
@@ -361,6 +361,7 @@ span.insignia { cursor: default; }
 .nota.libre { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--texto); }
 .nota.libre .i { flex: none; margin-top: 2px; color: var(--dorado); }
 .navegando .norte-caja { bottom: 124px; }
+.nav.abierta + .norte-caja { visibility: hidden; } /* con la lista abierta, la N no tapa las indicaciones */
 .navegando .m-logo { bottom: 124px; }
 .navegando .aviso-hotel { bottom: 124px; }
 
@@ -2943,6 +2944,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   }
   function gpsError(err) { aviso(err && err.code === 1 ? 'Permite la ubicación en Ajustes › Privacidad › Localización' : 'Buscando señal GPS…'); }
   function alternarGps() {
+    listaNav(false);
     if (gps.id !== null) {
       navigator.geolocation.clearWatch(gps.id); gps.id = null; gps.objetivo = null;
       ['halo', 'guia'].forEach(function (k) { if (gps[k]) { gps[k].remove(); gps[k] = null; } });
@@ -3160,11 +3162,14 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     tamMapa();
   }
   $('#b-ampliar').addEventListener('click', function () { ampliar(!document.body.classList.contains('mapa-completo')); });
-  $('#nav-abrir').addEventListener('click', function () {
-    var l = $('#nav-lista'), abrirL = l.hidden;
-    l.hidden = !abrirL; $('#nav-abrir').setAttribute('aria-expanded', String(abrirL));
-    $('#nav').classList.toggle('abierta', abrirL); pintarLista();
-  });
+  /* La lista de indicaciones solo se abre al tocar la ficha; cualquier otra cosa la pliega */
+  function listaNav(abrirL) {
+    $('#nav-lista').hidden = !abrirL; $('#nav-abrir').setAttribute('aria-expanded', String(abrirL));
+    $('#nav').classList.toggle('abierta', abrirL);
+    if (abrirL) pintarLista();
+  }
+  $('#nav-abrir').addEventListener('click', function () { listaNav($('#nav-lista').hidden); });
+  document.addEventListener('pointerdown', function (ev) { if (!$('#nav-lista').hidden && !ev.target.closest('#nav')) listaNav(false); });
   $('#nav-x').addEventListener('click', function () { if (gps.id !== null) { gps.seguir = true; alternarGps(); } });
   $('#b-capas').addEventListener('click', function () { if (!mapa) return; menuCapas($('#menu-capas').hidden); });
   document.addEventListener('pointerdown', function (ev) { if (!$('#menu-capas').hidden && !ev.target.closest('#menu-capas, #b-capas')) menuCapas(false); });
@@ -3175,7 +3180,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   window.addEventListener('hashchange', rutaHash);
   window.addEventListener('resize', tamMapa);
   $('#norte').addEventListener('click', function () {
-    girar(0, true);
+    girar(0, true); listaNav(false);
     if (gps.id === null) { alternarGps(); return; }
     gps.seguir = true; botones();
     if (gps.pos && mapa) mapa.setView([gps.pos.lat, gps.pos.lng], Math.max(mapa.getZoom(), 17), { animate: !reducido });
