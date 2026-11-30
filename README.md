@@ -1,84 +1,95 @@
 # Mi Ruta
 
-**Mi Ruta** convierte una ruta a pie en un juego, para ir solo o acompañado.
+Aplicación web que convierte una ruta a pie en un juego por niveles. Funciona en el móvil, se instala en la pantalla de inicio y guarda todo en el propio dispositivo.
 
-Cada parada es un **nivel**, con su ilustración y un texto corto. El **punto azul con el banderín** sois vosotros moviéndoos por el mapa. Al entrar en el **círculo de 60 m** de una parada, se pone **OK**. Después hacéis el **reto** (de foto, de juego o de búsqueda), **plantáis la bandera y coronáis el nivel**.
+**Web:** https://jfolivarl.github.io/mi-ruta/
 
-La app va con la **hora real**: dice qué toca ahora, cuánto queda y si vais con retraso.
+Cada parada es un nivel, con su ilustración, un texto breve y un reto. La posición del usuario se muestra en el mapa con un punto azul. Al entrar en el radio de 60 m de una parada, esta queda marcada como alcanzada. Al completar el reto (foto, juego o búsqueda), el nivel queda superado. La app sigue la hora real: indica la parada actual, el tiempo restante y si se va con retraso.
 
-Web: https://jfolivarl.github.io/mi-ruta/
+## Rutas incluidas
 
-## Rutas
-
-Al abrir la app sale **Mis rutas**: una tarjeta por ruta, con sus lugares y una breve descripción. Arriba hay un **filtro por país** con la banderita de cada uno.
-
-| Ruta | País | Cómo es |
+| Ruta | País | Formato |
 |---|---|---|
 | Conquista Zaragoza | España | Un día a pie |
-| Conquista Castellón | España | Un día del centro al mar |
-| Del Grao a Benicàssim | España | A pie o en bici junto al mar (unos 11 km) |
+| Conquista Castellón | España | Un día, del centro al mar |
+| Del Grao a Benicàssim | España | Unos 11 km junto al mar, a pie o en bici |
 | Conquista Valladolid | España | Ruta corta |
 | Conquista León | España | Ruta corta |
 | Conquista Toulouse | Francia | Un día a pie |
-| Conquista Lugano | Suiza | Una mañana, mejor en Navidad |
-| Conquista Como | Italia | Una tarde, mejor en Navidad |
-| Tren Bernina | Suiza | Un día de tren |
+| Conquista Lugano | Suiza | Una mañana (ideal en Navidad) |
+| Conquista Como | Italia | Una tarde (ideal en Navidad) |
+| Tren Bernina | Suiza | Un día en tren |
 | Conquista Milán | Italia | Un día a pie |
 
-Todas se pueden hacer cuando queráis: no tienen fecha fija y la app va con la hora real del día que salgáis.
+Ninguna ruta tiene fecha fija: el horario se aplica al día en que se haga. El inicio muestra una tarjeta por ruta, con un filtro por país.
 
-- **Castellón:** el Parque Ribalta, la Plaza Mayor, la Concatedral y el Fadrí, el Mercado Central, el puerto del Grao, un arroz (Ca La Mary, Tasca del Puerto o Casa Lola) y la playa del Pinar con el Planetario.
+- **Zaragoza:** el Pilar, el Puente de Piedra, la Seo, el Mercado Central, El Tubo, la plaza de España y la Aljafería.
+- **Castellón:** el Parque Ribalta, la Plaza Mayor, la Concatedral y el Fadrí, el Mercado Central, el puerto del Grao, la comida (Ca La Mary, Tasca del Puerto o Casa Lola) y la playa del Pinar.
 - **Del Grao a Benicàssim:** el puerto del Grao, el Planetario, las playas del Pinar y del Gurugú, el Pirulí, la Torre de Sant Vicent, la Ruta de las Villas y las Bodegas Carmelitano.
-- **Zaragoza:** el Pilar, el Puente de Piedra, la Seo, el Mercado Central, tapeo en El Tubo, la plaza de España y la Aljafería.
-- **Valladolid:** Plaza Mayor, San Pablo y San Gregorio, la catedral y la Antigua, pinchos y el Campo Grande.
-- **León:** la catedral, Casa Botines, San Isidoro, tapeo en el Barrio Húmedo y San Marcos.
+- **Valladolid:** la Plaza Mayor, San Pablo y San Gregorio, la catedral y la Antigua, y el Campo Grande.
+- **León:** la catedral, Casa Botines, San Isidoro, el Barrio Húmedo y San Marcos.
 - **Toulouse:** Saint-Sernin, el Capitole, el mercado Victor Hugo, Les Jacobins, la Daurade y el Pont Neuf.
-- **Lugano:** Ayuntamiento y Piazza della Riforma, mercadillos de Navidad, el lago, el Parco Ciani y el funicular del Monte Brè.
+- **Lugano:** la Piazza della Riforma, los mercados navideños, el lago, el Parco Ciani y el funicular del Monte Brè.
 - **Como:** el Duomo, la Città dei Balocchi y el lago iluminado.
-- **Tren Bernina:** St. Moritz y el Bernina Express (glaciar de Morteratsch, curva de Montebello, Lago Bianco, Alp Grüm) hasta Tirano.
-- **Milán:** el Duomo, la Galleria, la Scala, el Camparino y Aperol al atardecer en los Navigli.
+- **Tren Bernina:** St. Moritz y el Bernina Express (Morteratsch, Montebello, Lago Bianco, Alp Grüm) hasta Tirano.
+- **Milán:** el Duomo, la Galleria, la Scala, el Camparino y los Navigli.
 
-Las horas de buses y trenes son orientativas: se cambian tocándolas en «Cómo vais».
+## Funcionalidades
 
-## Qué tiene
+- **Ruta completa o exprés.** La exprés incluye solo las paradas imprescindibles.
+- **Importancia de cada parada.** Se indica con el tamaño del círculo: imprescindible, recomendada o si da tiempo.
+- **Paradas sin ubicación.** Paradas como el desayuno no tienen navegación y se completan solo con el reto.
+- **Ubicación.** «Sígueme» activa o desactiva la ubicación. La **N** orienta el mapa al norte y lo centra en la posición del usuario. Un haz indica hacia dónde apunta el móvil.
+- **Navegación a pie.** Indicaciones paso a paso por calles, calculadas con OSRM sobre OpenStreetMap. La ficha permanece plegada y muestra todos los pasos al tocarla. Sin conexión, una flecha apunta al destino.
+- **Reloj de ruta.** Muestra la hora, la parada actual y el retraso. Al tocarlo se abre «Cómo vais», con el itinerario, la duración total y el tipo de ruta.
+- **Pantalla completa.** El botón «Ampliar» muestra el mapa a pantalla completa, respetando las zonas seguras del iPhone.
+- **Plan editable.** Al cambiar una hora se ajustan las siguientes. Se pueden quitar paradas y recuperar la ruta original.
+- **Nuevas paradas.** Manteniendo pulsado el mapa (o con el botón derecho del ratón) aparece «Añadir parada». Un toque normal no añade nada, así que el mapa se puede mover y tocar con libertad. El formulario incluye un buscador de sitios (OpenStreetMap / Nominatim) con historial de búsquedas recientes: al elegir un resultado se rellenan el nombre y la ubicación. Después se indican la hora, el tipo de reto (foto, juego o buscar) y la importancia.
+- **Recompensas.** Puntos de experiencia, rangos, insignias y un álbum de fotos.
+- **Reinicio.** Cada ruta empezada se puede reiniciar desde el inicio, con doble confirmación.
+- **Copia de seguridad.** Un único archivo con el progreso y las fotos de todas las rutas. Se puede restaurar en otro dispositivo.
+- **Capas del mapa.** Azul, callejero, relieve y satélite.
 
-- **Completa y Exprés.** La exprés hace solo las paradas imprescindibles y la comida.
-- **Círculos por importancia.** Grande con doble aro: imprescindible. Mediano: recomendada. Pequeño: si da tiempo.
-- **Paradas sin lugar fijo.** El desayuno y algunas comidas no llevan a ningún sitio: se coronan con el reto.
-- **Ubicación.** «Sígueme» activa o apaga la ubicación. La **N** pone el norte arriba y os lleva a vuestra posición. El punto azul lleva un haz hacia donde miráis.
-- **Llévame.** Navegación a pie por las calles, con flecha («gira a la izquierda en 20 m»). Al tocar las indicaciones se despliegan todos los pasos. Las rutas las calcula OpenStreetMap; sin conexión, una flecha de brújula apunta al destino.
-- **Reloj.** El recuadro del mapa muestra la hora, lo que toca y si vais con retraso. Al tocarlo se abre **«Cómo vais»**, con la ruta total, el itinerario y el tipo de ruta.
-- **Ampliar.** Pone el mapa a pantalla completa.
-- **Cambiar el plan.** En «Cómo vais», al tocar una hora se ajustan todas las siguientes. La ✕ quita una parada; «Recuperar todas» devuelve la ruta original.
-- **Añadir paradas.** Al tocar el mapa aparece «Añadir parada». Se pone nombre, hora, tipo de reto (foto, juego o búsqueda) e importancia (tamaño del círculo).
-- **Recompensas.** XP, rangos, insignias y un álbum con las fotos. En el trofeo se ven todos los logros conseguidos.
-- **Reiniciar partida.** En Mis rutas, cada ruta empezada tiene «Reiniciar partida» (se pulsa dos veces): la deja como viene por defecto.
-- **Copia de seguridad.** En «Cómo vais», «Guardar copia» guarda en un solo archivo la partida de todas las rutas empezadas, con las fotos. «Recuperar copia» la carga, también en otro móvil: cada ruta vuelve a su sitio, sea cual sea la ruta abierta.
-- **Capas del mapa.** Azul, Callejero, Relieve y Satélite.
-- **Todo en el móvil.** Se instala en la pantalla de inicio. El progreso y las fotos se guardan solo en el propio móvil.
+## Tecnología
 
-## Archivos (todos sueltos en la raíz)
+- HTML, CSS y JavaScript sin dependencias de compilación, en un único `index.html`.
+- [Leaflet 1.9.4](https://leafletjs.com) para el mapa, con rotación y gestos táctiles propios.
+- Ilustraciones en SVG generadas por código.
+- Progreso e historial de búsquedas en `localStorage`; fotos en `IndexedDB`. El progreso y las fotos no salen del dispositivo; solo se consultan servicios externos para el mapa, las rutas a pie y la búsqueda de sitios.
+- Aplicación web instalable mediante `manifest.webmanifest`.
 
-| Archivo | Para qué sirve |
+## Estructura
+
+Todos los archivos están en la raíz del repositorio.
+
+| Archivo | Contenido |
 |---|---|
-| `index.html` | Toda la app: estilo, ilustraciones, rutas y funcionamiento |
-| `logo.png` | Logo de Mi Ruta |
-| `leaflet.js`, `leaflet.css`, `LICENSE-leaflet.txt` | Mapa Leaflet 1.9.4 |
-| `manifest.webmanifest` | Instalarla como app |
-| `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `apple-touch-icon.png` | Iconos de la app |
-| `README.md` | Este archivo |
+| `index.html` | Aplicación completa: estilos, ilustraciones, datos de las rutas y lógica |
+| `logo.png` | Logotipo |
+| `leaflet.js`, `leaflet.css`, `LICENSE-leaflet.txt` | Leaflet 1.9.4 y su licencia |
+| `manifest.webmanifest` | Manifiesto de la aplicación instalable |
+| `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `apple-touch-icon.png` | Iconos |
 
-## Cómo añadir o cambiar una ruta
+## Añadir o modificar una ruta
 
-Todo está en `index.html`, en bloques con su título en mayúsculas:
+`index.html` se organiza en bloques con cabecera en mayúsculas:
 
-- **MIS RUTAS**: las tarjetas del inicio (nombre, país, fechas, lugares y dibujo).
-- **RUTA · …** y **RUTAS · …**: fecha, paradas, horas, textos, coordenadas (`lat` y `lng`), importancia (`nivel` 3, 2 o 1) y restaurantes a elegir.
-- **EL JUEGO** y los bloques `Object.assign(JUEGO, …)`: el reto y la insignia de cada parada, y su hora en la ruta exprés.
-- **ILUSTRACIONES · …**: un dibujo por parada, con el mismo identificador que la parada.
+- **MIS RUTAS:** las tarjetas del inicio (`CATALOGO`).
+- **RUTA · …:** los datos de cada ruta. Cada parada tiene `id`, `hora`, `nombre`, `tipo`, `nivel` (3, 2 o 1), `lat`, `lng`, `dur` y `texto`.
+- **`Object.assign(JUEGO, …)`:** el reto, la insignia y la hora exprés de cada parada.
+- **ILUSTRACIONES · …:** una ilustración por parada, con el mismo `id`.
 
-Una parada sin `lat` ni `lng` no lleva a ningún sitio y se corona solo con el reto. Para sacar las coordenadas de un sitio, en Google Maps se mantiene pulsado y se copian.
+Ejemplo de parada:
+
+```js
+{ id: 'gb-torre', hora: '15:15', nombre: 'Torre de Sant Vicent', tipo: 'monumento', nivel: 3,
+  lat: 40.04740, lng: 0.06950, dur: '25 min', texto: 'Torre de vigilancia del siglo XVI.' }
+```
+
+Una parada sin `lat` ni `lng` no tiene navegación y se completa con el reto. Las coordenadas se obtienen en Google Maps manteniendo pulsado el punto.
+
+## Créditos
 
 Autor: **Juan Felipe Olivar Londoño**
 
-Mapas © OpenStreetMap y Esri · Rutas a pie: FOSSGIS / OSRM · Leaflet 1.9.4 (licencia BSD-2).
+Mapas © OpenStreetMap y Esri · Rutas a pie: FOSSGIS / OSRM · Búsqueda: Nominatim · Leaflet 1.9.4 (licencia BSD-2).
