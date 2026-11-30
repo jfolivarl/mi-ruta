@@ -248,6 +248,10 @@ button, input { font: inherit; }
 @media (max-width: 380px) { .itin input[type="time"] { width: 80px; } }
 .quitar { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--head); color: var(--muted); cursor: pointer; }
 .itin li.quitada { opacity: .75; }
+/* «Quitar ✓»: devuelve una parada hecha a pendiente; discreto para no tocarlo sin querer */
+.desmarcar { display: inline-flex; align-items: center; gap: 4px; padding: 2px 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.itin .desmarcar { grid-column: 2 / -1; justify-self: start; margin-top: -6px; min-height: 28px; }
+@media (hover: hover) { .desmarcar:hover { color: var(--titulo); } }
 .horario { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .horario button { display: grid; grid-template-columns: 52px 46px minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; min-height: 50px; padding: 2px 0; background: none; border: 0; color: var(--titulo); text-align: left; cursor: pointer; }
 .horario time { font-variant-numeric: tabular-nums; color: var(--dorado); font-weight: 500; }
@@ -2180,6 +2184,15 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   }
 
   var superado = function (id) { var m = J.m[id] || {}; return !!(m.llegada && m.reto); };
+  /* Devuelve una parada hecha a pendiente (llegada y reto). La foto se guarda aparte y se conserva. */
+  function desmarcar(id) {
+    var p = PUNTOS[id], m = J.m[id];
+    if (!p || !m) return;
+    delete m.llegada; delete m.reto; delete m.hora;
+    m.desmarcada = 1; /* el GPS no la vuelve a marcar sola mientras sigáis en el círculo */
+    guardarJ(); refrescar(); if (gps.id === null) moverEquipo(posEquipo(), true);
+    aviso(p.nombre + ': vuelve a pendiente' + (FOTOS[id] ? ' · la foto se conserva' : ''));
+  }
   var siguiente = function () { return NIVELES.filter(function (p) { return !superado(p.id); })[0] || null; };
   function xpTotal() {
     return NIVELES.reduce(function (x, p) {
@@ -2346,6 +2359,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
         '<ul class="misiones">' +
           (libre ? '' : mision('bandera', 'Llevad la bandera hasta aquí', XP.llegada, m.llegada, lleg)) +
           mision(rt.icono, p.retoTipo ? rt.nombre + ': coronad el nivel' : 'Coronad el nivel', XP.reto, m.reto, reto) +
+          (m.llegada || m.reto ? '<button type="button" class="desmarcar" data-a="desmarcar" data-id="' + p.id + '">Quitar ✓ (no la hicimos)</button>' : '') +
         '</ul>' +
       '</div>' +
       '<div class="hoja-pie">' +
@@ -2401,7 +2415,8 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
         return '<li class="' + (a.id === p.id ? 'ahora' : '') + '">' +
           '<input type="time" value="' + p.hora + '" data-hora="' + p.id + '" aria-label="Hora de ' + esc(p.nombre) + '">' +
           '<button type="button" class="itin-n" data-nivel="' + p.id + '">' + circulo(p) + '<span><strong>' + esc(p.nombre) + '</strong>' + est + (p.extra ? '<small>Añadida por vosotros</small>' : (p.hora !== p.horaBase ? '<small>Hora original: ' + p.horaBase + '</small>' : '')) + '</span></button>' +
-          '<button type="button" class="quitar" data-quitar="' + p.id + '" aria-label="Quitar ' + esc(p.nombre) + '">' + ico('cerrar') + '</button></li>';
+          '<button type="button" class="quitar" data-quitar="' + p.id + '" aria-label="Quitar ' + esc(p.nombre) + '">' + ico('cerrar') + '</button>' +
+          (m.llegada || m.reto ? '<button type="button" class="desmarcar" data-a="desmarcar" data-id="' + p.id + '" aria-label="Quitar hecho de ' + esc(p.nombre) + '">Quitar ✓</button>' : '') + '</li>';
       }).join('') + '<li class="fin"><span class="itin-h">' + RUTA.epilogo.hora + '</span><span>' + esc(RUTA.epilogo.titulo) + '</span></li></ul>' +
       (pendientesPasadas().length ? '<button type="button" class="pill activa" data-a="dar-hechas">' + ico('bandera') + 'Dar por hechas las ' + pendientesPasadas().length + ' paradas anteriores</button>' : '') +
       '<div class="acciones"><button type="button" class="pill activa" data-a="anadir">' + ico('mas') + 'Añadir parada</button>' +
@@ -2658,10 +2673,11 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     for (var i = 0; i < 40; i++) h += '<i style="left:' + Math.round(Math.random() * 100) + '%;background:' + colores[i % 4] + ';animation-delay:' + (Math.random() * 0.5).toFixed(2) + 's;animation-duration:' + (1.6 + Math.random()).toFixed(2) + 's"></i>';
     c.innerHTML = h; clearTimeout(confeti.t); confeti.t = setTimeout(function () { c.innerHTML = ''; }, 3200);
   }
-  function lograr(id, campo) {
+  function lograr(id, campo, auto) {
     if ((J.m[id] || {})[campo]) return;
     var antes = superado(id), xpAntes = xpTotal();
     mis(id)[campo] = 1;
+    if (!auto) delete mis(id).desmarcada;
     var pl = PUNTOS[id];
     if (campo === 'reto' && pl && sinLugar(pl)) mis(id).llegada = 1; /* parada sin lugar: con el reto basta */
     if (campo === 'llegada' || (campo === 'reto' && !mis(id).hora)) { var dd = new Date(); mis(id).hora = pad(dd.getHours()) + ':' + pad(dd.getMinutes()); }
@@ -3098,11 +3114,16 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     gps.rastro.addLatLng(ll);
     if (gps.seguir) mapa.setView(ll, Math.max(mapa.getZoom(), 16), { animate: !reducido });
     var dentroDe = NIVELES.filter(function (p) { return p.lat != null && recta(gps.pos, p) <= RADIO; })[0];
+    NIVELES.forEach(function (p) { /* al alejaros, la parada desmarcada vuelve a contar sola */
+      var mp = J.m[p.id];
+      if (mp && mp.desmarcada && p.lat != null && recta(gps.pos, p) > RADIO * 2) { delete mp.desmarcada; guardarJ(); }
+    });
     var elY = equipo.getElement(); if (elY) elY.firstChild.classList.toggle('dentro', !!dentroDe);
     NIVELES.forEach(function (p) {
-      if (p.lat == null || (J.m[p.id] || {}).llegada || recta(gps.pos, p) > RADIO) return;
+      var mp = J.m[p.id] || {};
+      if (p.lat == null || mp.llegada || mp.desmarcada || recta(gps.pos, p) > RADIO) return;
       if (gps.objetivo === p.id) gps.objetivo = null;
-      lograr(p.id, 'llegada');
+      lograr(p.id, 'llegada', true);
       if (!hoja.open) abrir('nivel-' + p.id);
     });
     guiar();
@@ -3243,6 +3264,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     var id = d.id;
     switch (d.a) {
       case 'llegada': lograr(id, 'llegada'); break;
+      case 'desmarcar': desmarcar(id); break;
       case 'reto': lograr(id, 'reto'); break;
       case 'llevar':
         gps.objetivo = id; nav.dest = null; volver(); activarBrujula();
@@ -3251,7 +3273,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       case 'hotel': volver(); setTimeout(function () { modoHotel(true); }, 80); break;
       case 'dar-hechas': {
         var lista = pendientesPasadas();
-        lista.forEach(function (p) { var mm = mis(p.id); mm.llegada = 1; mm.reto = 1; mm.hora = mm.hora || p.hora; });
+        lista.forEach(function (p) { var mm = mis(p.id); mm.llegada = 1; mm.reto = 1; mm.hora = mm.hora || p.hora; delete mm.desmarcada; });
         guardarJ(); refrescar(); moverEquipo(posEquipo(), true);
         premio(0, lista.length + ' banderas recuperadas', true); break;
       }
