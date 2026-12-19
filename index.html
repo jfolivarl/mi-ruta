@@ -208,6 +208,11 @@ button, input { font: inherit; }
 .gana { color: var(--dorado); font-size: 13px; font-weight: 500; white-space: nowrap; }
 .hecho-t { display: flex; align-items: center; gap: 6px; color: var(--turquesa-txt); font-weight: 500; }
 .foto { width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); }
+/* Acciones rápidas de la foto: discretas, junto a la imagen */
+.foto-acc { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 2px 0 4px; }
+.foto-acc .desmarcar { min-height: 32px; }
+.foto-acc input { display: none; }
+.desmarcar.peligro { color: #ff9b8f; }
 .acciones { display: flex; flex-wrap: wrap; gap: 8px; }
 .opciones { display: grid; gap: 8px; }
 .opcion { display: grid; gap: 2px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; color: var(--texto); font-size: 14px; line-height: 1.45; cursor: pointer; }
@@ -2159,7 +2164,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   var st = { comida: leer('comida', RUTA.comidas.length ? RUTA.comidas[0].id : null), hotel: leer('hotel', null), modoHotel: false };
   var guardarJ = function () { guardar('juego2', J); };
   var mis = function (id) { return J.m[id] || (J.m[id] = {}); };
-  var NIVELES = [], PUNTOS = {}, FOTOS = {};
+  var NIVELES = [], PUNTOS = {}, FOTOS = {}, borrarPendiente = null, relojBorrar = null;
 
   function comidaElegida() { return RUTA.comidas.filter(function (c) { return c.id === st.comida; })[0] || RUTA.comidas[0]; }
 
@@ -2262,6 +2267,11 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       } catch (e) { ok(); }
     });
   }
+  function borrarFoto(id) {
+    delete FOTOS[id];
+    if (!db) return;
+    try { db.transaction('fotos', 'readwrite').objectStore('fotos').delete(id); } catch (e) { /* solo en memoria */ }
+  }
   function guardarFoto(id, data) {
     FOTOS[id] = data;
     if (!db) return;
@@ -2339,7 +2349,13 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     var lleg = m.llegada ? '<p class="hecho-t">' + ico('check') + 'OK · ¡Dentro del círculo!</p>'
       : '<p>' + (dist != null ? 'Estáis a ' + metros(dist) + ' · ' + aPie(dist) + ' min. ' : (p.tramo ? 'Desde la parada anterior: ' + aPie(p.tramo) + ' min a pie. ' : '')) + 'Con «Sígueme», al entrar en el círculo de ' + RADIO + ' m se pone OK solo.</p>' +
         '<button type="button" class="pill" data-a="llegada" data-id="' + p.id + '">' + ico('pin') + 'Estamos aquí</button>';
-    var reto = '<p>' + esc(g.reto || '') + '</p>' + (FOTOS[p.id] ? '<img class="foto" src="' + FOTOS[p.id] + '" alt="Vuestra foto en ' + esc(p.nombre) + '">' : '') +
+    /* Foto: se puede cambiar o borrar en cualquier momento, sin tocar el progreso */
+    var subir = function (texto) { return '<label class="desmarcar">' + texto + '<input type="file" accept="image/*" capture="environment" data-foto="' + p.id + '"></label>'; };
+    var accFoto = FOTOS[p.id]
+      ? '<div class="foto-acc">' + subir('Cambiar foto') +
+        '<button type="button" class="desmarcar peligro" data-a="borrar-foto" data-id="' + p.id + '">' + (borrarPendiente === p.id ? 'Toca otra vez para borrar' : 'Borrar foto') + '</button></div>'
+      : (m.reto ? '<div class="foto-acc">' + subir('Añadir foto') + '</div>' : '');
+    var reto = '<p>' + esc(g.reto || '') + '</p>' + (FOTOS[p.id] ? '<img class="foto" src="' + FOTOS[p.id] + '" alt="Vuestra foto en ' + esc(p.nombre) + '">' : '') + accFoto +
       (m.reto ? '<p class="hecho-t">' + ico('bandera') + '¡Bandera plantada!</p>' :
         '<div class="acciones"><label class="pill activa">' + ico('camara') + 'Hacer foto<input type="file" accept="image/*" capture="environment" data-foto="' + p.id + '" hidden></label>' +
         '<button type="button" class="pill" data-a="reto" data-id="' + p.id + '">' + ico('check') + '¡Hecho!</button></div>');
@@ -3265,6 +3281,14 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     switch (d.a) {
       case 'llegada': lograr(id, 'llegada'); break;
       case 'desmarcar': desmarcar(id); break;
+      case 'borrar-foto':
+        if (borrarPendiente !== id) { /* doble toque para no borrar sin querer */
+          borrarPendiente = id; refrescar();
+          clearTimeout(relojBorrar); relojBorrar = setTimeout(function () { if (borrarPendiente === id) { borrarPendiente = null; refrescar(); } }, 3000);
+          break;
+        }
+        borrarPendiente = null; borrarFoto(id); refrescar(); aviso('Foto borrada · la parada sigue hecha');
+        break;
       case 'reto': lograr(id, 'reto'); break;
       case 'llevar':
         gps.objetivo = id; nav.dest = null; volver(); activarBrujula();
@@ -3323,8 +3347,10 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     var id = inp.dataset.foto;
     aviso('Guardando foto…');
     reducirFoto(inp.files[0], function (data) {
+      var cambio = !!FOTOS[id];
       if (data) guardarFoto(id, data);
-      if ((J.m[id] || {}).reto) refrescar(); else lograr(id, 'reto');
+      inp.value = ''; /* permite volver a elegir la misma foto */
+      if ((J.m[id] || {}).reto) { refrescar(); aviso(cambio ? 'Foto cambiada' : 'Foto guardada'); } else lograr(id, 'reto');
     });
   });
   document.addEventListener('submit', function (ev) {
