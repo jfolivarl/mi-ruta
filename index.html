@@ -663,7 +663,9 @@ var CATALOGO = [
   { id: 'bernina', lista: true, pais: ['Suiza'], nombre: 'Tren Bernina', lugares: ['St. Moritz', 'Bernina Express', 'Tirano'], desde: '', hasta: '', fechas: 'Cuando queráis · un día de tren', ilu: 'nav-portada',
     texto: 'St. Moritz y su lago helado, y el Bernina Express de los glaciares a las palmeras: Morteratsch, Montebello, Lago Bianco, Alp Grüm y Tirano.' },
   { id: 'milan', lista: true, pais: ['Italia'], nombre: 'Conquista Milán', lugares: ['Milán', 'Navigli'], desde: '', hasta: '', fechas: 'Cuando queráis · un día a pie', ilu: 'n30-navigli',
-    texto: 'El Duomo, la Galleria, la Scala y el Camparino, comida milanesa y Aperol al atardecer en los Navigli. ¡Hasta el próximo viaje!' }
+    texto: 'El Duomo, la Galleria, la Scala y el Camparino, comida milanesa y Aperol al atardecer en los Navigli. ¡Hasta el próximo viaje!' },
+  { id: 'londres', lista: true, pais: ['Reino Unido'], nombre: 'Conquista Londres', lugares: ['Londres'], desde: '', hasta: '', fechas: 'Cuando queráis · un día entre paseo y metro', ilu: 'l-portada',
+    texto: 'De Camden al Tower Bridge: Hyde Park, Buckingham, el Big Ben, el London Eye, Trafalgar y Piccadilly. Al final, el puente iluminado.' }
 ];
 
 /* ====== ILUSTRACIONES · Toulouse y comunes (SVG propias, estilo plano) ====== */
@@ -2118,6 +2120,242 @@ Object.assign(JUEGO, {
   'gb-vuelta': { insignia: 'Del Grao a Benicàssim', expres: '16:00', reto: 'Foto final del día.' }
 });
 RUTAS['grao-benicassim'] = GRAO_BENICASSIM;
+/* ====== ILUSTRACIONES · Londres ====== */
+(function () {
+  var C = { cielo: '#13263a', noche: '#0b1722', suelo: '#0f1e2d', lad: '#c99a4e', lad2: '#a87a35', lad3: '#8C6D24', oro: '#D6AD55', tq: '#1DA0AB', tq2: '#14808A', bl: '#e8eef4', gr: '#9fb0c0', gr2: '#5a6b7c', rojo: '#c0392b', rojo2: '#93302a', ladr: '#8a4636', verde: '#2f8a5b', verde2: '#24543f', yema: '#FEBF04', naranja: '#f07b2b', piedra: '#e3d6b8', piedra2: '#c9b98f', agua: '#1a5f74', azul: '#2a5d9e', piel: '#e0b08c' };
+  var marco = function (dentro, fondo) {
+    return '<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="' + (fondo || C.cielo) + '"/>' +
+      '<g fill="' + C.oro + '" opacity=".7"><circle cx="34" cy="24" r="1.4"/><circle cx="92" cy="14" r="1"/><circle cx="268" cy="20" r="1.4"/><circle cx="296" cy="44" r="1"/><circle cx="180" cy="10" r="1"/></g>' + dentro + '</svg>';
+  };
+  var R = function (x, y, w, h, c, rx) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"' + (rx ? ' rx="' + rx + '"' : '') + ' fill="' + c + '"/>'; };
+  var ventanas = function (x, y, cols, filas, dx, dy, c, w, h) { var s = '', i, j; for (j = 0; j < filas; j++) for (i = 0; i < cols; i++) s += R(x + i * dx, y + j * dy, w, h, c, 1.5); return s; };
+  var suelo = function (y, c) { return R(0, y, 320, 180 - y, c || C.suelo); };
+  var mesa = function () { return R(0, 120, 320, 60, C.lad3) + R(0, 116, 320, 6, C.lad2); };
+  var sol = function (x, y, r, c) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (c || C.oro) + '"/>'; };
+  var luna = function (x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="14" fill="' + C.bl + '"/><circle cx="' + (x + 6) + '" cy="' + (y - 5) + '" r="12" fill="' + C.noche + '"/>'; };
+  var ondas = function (y, c) { return '<path d="M0 ' + y + 'h320M0 ' + (y + 16) + 'h320" stroke="' + (c || C.tq) + '" stroke-width="2" stroke-dasharray="18 14" opacity=".55"/>'; };
+  var farola = function (x, y, h) { return R(x - 1.5, y - h, 3, h, C.gr) + '<circle cx="' + x + '" cy="' + (y - h - 4) + '" r="5" fill="' + C.yema + '"/><circle cx="' + x + '" cy="' + (y - h - 4) + '" r="12" fill="' + C.yema + '" opacity=".16"/>'; };
+  var nubes = function () { return '<g fill="' + C.gr2 + '" opacity=".55"><ellipse cx="60" cy="40" rx="34" ry="9"/><ellipse cx="86" cy="34" rx="22" ry="8"/><ellipse cx="250" cy="52" rx="40" ry="9"/></g>'; };
+  var arbol = function (x, y, s) {
+    s = s || 1;
+    return R(x - 2 * s, y - 34 * s, 4 * s, 34 * s, C.lad3) + '<path d="M' + x + ' ' + (y - 20 * s) + 'l-14 ' + (-16 * s) + 'M' + x + ' ' + (y - 26 * s) + 'l15 ' + (-14 * s) + 'M' + x + ' ' + (y - 34 * s) + 'l-6 ' + (-14 * s) + 'M' + x + ' ' + (y - 34 * s) + 'l8 ' + (-12 * s) + '" stroke="' + C.lad3 + '" stroke-width="' + (2.4 * s) + '" fill="none" stroke-linecap="round"/>';
+  };
+  var autobus = function (x, y, s) {
+    var v = '', i;
+    for (i = 0; i < 4; i++) v += R(8 + i * 15, 6, 11, 9, C.yema, 1.5) + R(8 + i * 15, 22, 11, 9, C.yema, 1.5);
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + (s || 1) + ')">' + R(0, 0, 76, 42, C.rojo, 5) + R(0, 17, 76, 3, C.rojo2) + v + R(66, 6, 8, 9, C.yema, 1.5) + R(66, 22, 8, 9, C.yema, 1.5) +
+      R(0, 34, 76, 4, C.rojo2) + '<circle cx="16" cy="42" r="7" fill="' + C.noche + '"/><circle cx="16" cy="42" r="3" fill="' + C.gr + '"/><circle cx="58" cy="42" r="7" fill="' + C.noche + '"/><circle cx="58" cy="42" r="3" fill="' + C.gr + '"/></g>';
+  };
+  var cabina = function (x, y) {
+    return R(x, y - 44, 20, 44, C.rojo, 2) + R(x - 2, y - 47, 24, 5, C.rojo2, 2) + R(x + 3, y - 38, 14, 24, C.noche) + '<path d="M' + (x + 10) + ' ' + (y - 38) + 'v24M' + (x + 3) + ' ' + (y - 30) + 'h14M' + (x + 3) + ' ' + (y - 22) + 'h14" stroke="' + C.rojo + '" stroke-width="1.4"/>' + R(x + 4, y - 43, 12, 3, C.bl);
+  };
+  var bigBen = function (x, base, noche, esc) {
+    var piedraT = noche ? C.piedra2 : C.piedra;
+    esc = esc || .7;
+    return '<g transform="translate(' + x + ' ' + base + ') scale(' + esc + ') translate(' + (-x) + ' ' + (-base) + ')">' + R(x - 12, base - 90, 24, 90, piedraT) + R(x - 3, base - 90, 6, 90, noche ? C.piedra : '#d6c8a5') + R(x - 15, base - 56, 30, 4, C.piedra2) + R(x - 15, base - 30, 30, 4, C.piedra2) +
+      R(x - 17, base - 122, 34, 34, piedraT) + R(x - 20, base - 124, 40, 5, C.lad3) + R(x - 20, base - 90, 40, 4, C.lad3) +
+      '<circle cx="' + x + '" cy="' + (base - 105) + '" r="12" fill="' + (noche ? C.yema : C.bl) + '"/><circle cx="' + x + '" cy="' + (base - 105) + '" r="12" fill="none" stroke="' + C.lad3 + '" stroke-width="2"/>' +
+      '<path d="M' + x + ' ' + (base - 105) + 'v-8M' + x + ' ' + (base - 105) + 'l6 3" stroke="' + C.noche + '" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M' + (x - 18) + ' ' + (base - 124) + 'L' + x + ' ' + (base - 162) + 'L' + (x + 18) + ' ' + (base - 124) + 'z" fill="#4a6a78"/><path d="M' + x + ' ' + (base - 162) + 'v-10" stroke="' + C.oro + '" stroke-width="2"/>' +
+      R(x - 3, base - 78, 6, 14, C.noche, 3) + R(x - 3, base - 48, 6, 12, C.noche, 3) + R(x - 3, base - 22, 6, 12, C.noche, 3) + '</g>';
+  };
+  var parlamento = function (x, base, ancho, noche) {
+    var n = Math.floor(ancho / 18), s = R(x, base - 38, ancho, 38, noche ? C.piedra2 : C.piedra) + R(x - 2, base - 42, ancho + 4, 5, C.lad3), i;
+    for (i = 0; i < n; i++) s += '<path d="M' + (x + 4 + i * 18) + ' ' + (base - 42) + 'l5-12 5 12z" fill="' + C.lad3 + '"/>' + R(x + 5 + i * 18, base - 30, 8, 14, noche ? C.yema : C.noche, 4);
+    return s + R(x + ancho - 30, base - 62, 20, 24, noche ? C.piedra2 : C.piedra) + '<path d="M' + (x + ancho - 32) + ' ' + (base - 62) + 'l12-18 12 18z" fill="#4a6a78"/>';
+  };
+  var ruedaEye = function (cx, cy, r, noche) {
+    var s = '', k, a, x, y;
+    s += '<path d="M' + cx + ' ' + cy + 'L' + (cx - r * 0.55) + ' ' + (cy + r * 1.35) + 'M' + cx + ' ' + cy + 'L' + (cx + r * 0.55) + ' ' + (cy + r * 1.35) + '" stroke="' + C.gr + '" stroke-width="5" stroke-linecap="round"/>';
+    for (k = 0; k < 16; k++) { a = k * Math.PI / 8; s += '<path d="M' + cx + ' ' + cy + 'L' + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1) + '" stroke="' + C.gr + '" stroke-width=".8" opacity=".8"/>'; }
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + C.bl + '" stroke-width="3"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (r - 7) + '" fill="none" stroke="' + C.gr + '" stroke-width="1.2"/><circle cx="' + cx + '" cy="' + cy + '" r="4" fill="' + C.gr + '"/>';
+    for (k = 0; k < 16; k++) {
+      a = k * Math.PI / 8; x = cx + (r + 2) * Math.cos(a); y = cy + (r + 2) * Math.sin(a);
+      s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="4.4" ry="3.4" fill="' + (noche ? C.yema : C.bl) + '" stroke="' + C.tq2 + '" stroke-width="1.2"/>';
+    }
+    return s;
+  };
+  var puenteTower = function (noche) {
+    var piedraT = noche ? '#3d5b78' : '#7f98ad', ventLuz = noche ? C.yema : C.noche;
+    var torre = function (x) {
+      return R(x - 20, 52, 40, 80, piedraT) + R(x - 23, 48, 46, 6, C.azul) + '<path d="M' + (x - 22) + ' 48L' + x + ' 20L' + (x + 22) + ' 48z" fill="' + C.azul + '"/>' +
+        '<path d="M' + (x - 22) + ' 52l-6-14 8 6zM' + (x + 22) + ' 52l6-14-8 6z" fill="' + C.azul + '"/>' + R(x - 5, 60, 10, 18, ventLuz, 5) + R(x - 5, 86, 10, 18, ventLuz, 5) + R(x - 15, 60, 6, 12, ventLuz, 3) + R(x + 9, 60, 6, 12, ventLuz, 3) +
+        '<path d="M' + (x - 8) + ' 132v-12a8 10 0 0 1 16 0v12z" fill="' + C.noche + '"/>';
+    };
+    return R(0, 122, 320, 58, noche ? '#0e2f3a' : C.agua) + ondas(140, noche ? C.yema : C.tq) +
+      '<path d="M0 100Q50 112 80 66M320 100Q270 112 240 66" stroke="' + C.azul + '" stroke-width="3" fill="none"/>' +
+      R(0, 116, 320, 8, C.azul) + R(0, 112, 320, 4, C.bl) + R(130, 62, 60, 7, C.azul) + R(130, 69, 60, 3, C.bl) + torre(100) + torre(220) +
+      '<g stroke="' + C.azul + '" stroke-width="1.4">' + [20, 40, 60].map(function (x) { return '<path d="M' + x + ' ' + (100 + (x - 20) * -0.0) + 'v14"/>'; }).join('') + [260, 280, 300].map(function (x) { return '<path d="M' + x + ' 104v10"/>'; }).join('') + '</g>';
+  };
+  var fuegos = function (x, y, r, c) {
+    var s = '', k;
+    for (k = 0; k < 12; k++) { var a = k * Math.PI / 6; s += '<path d="M' + (x + r * .3 * Math.cos(a)).toFixed(1) + ' ' + (y + r * .3 * Math.sin(a)).toFixed(1) + 'L' + (x + r * Math.cos(a)).toFixed(1) + ' ' + (y + r * Math.sin(a)).toFixed(1) + '" stroke="' + c + '" stroke-width="2.5" stroke-linecap="round"/>'; }
+    return s;
+  };
+  var taza = function (x, y) {
+    return '<path d="M' + x + ' ' + y + 'h50v24a16 16 0 0 1-16 16H' + (x + 16) + 'a16 16 0 0 1-16-16z" fill="' + C.bl + '"/><path d="M' + (x + 50) + ' ' + (y + 6) + 'h6a9 9 0 0 1 0 18h-6" fill="none" stroke="' + C.bl + '" stroke-width="5"/>' +
+      '<ellipse cx="' + (x + 25) + '" cy="' + (y + 2) + '" rx="23" ry="5" fill="#7a4a24"/><path d="M' + (x + 16) + ' ' + (y - 12) + 'c-5-7 5-10 0-18M' + (x + 32) + ' ' + (y - 12) + 'c-5-7 5-10 0-18" fill="none" stroke="' + C.bl + '" stroke-width="2" opacity=".6" stroke-linecap="round"/>';
+  };
+  var guirnalda = function (x1, x2, y) {
+    var s = '<path d="M' + x1 + ' ' + y + 'Q' + ((x1 + x2) / 2) + ' ' + (y + 16) + ' ' + x2 + ' ' + y + '" stroke="' + C.gr + '" fill="none" opacity=".6"/>', n = 9, k;
+    for (k = 1; k < n; k++) { var t = k / n, x = x1 + (x2 - x1) * t, yy = y + 32 * t * (1 - t); s += '<circle cx="' + x.toFixed(1) + '" cy="' + (yy + 1).toFixed(1) + '" r="2.6" fill="' + [C.yema, C.rojo, C.tq][k % 3] + '"/>'; }
+    return s;
+  };
+
+  /* ---------- ESCENAS ---------- */
+  var desayuno = function () {
+    return R(0, 0, 320, 120, C.cielo) + R(24, 14, 108, 78, C.lad3) + R(30, 20, 96, 66, C.gr2) + '<path d="M78 20v66M30 53h96" stroke="' + C.lad3 + '" stroke-width="3"/>' +
+      '<path d="M40 30l-6 14M62 34l-6 14M96 28l-6 14M112 40l-6 14M50 62l-6 14M100 66l-6 14" stroke="' + C.bl + '" stroke-width="1.4" opacity=".55"/>' + autobus(36, 60, .26) +
+      mesa() + '<ellipse cx="190" cy="136" rx="70" ry="22" fill="#cfdbe4"/><ellipse cx="190" cy="133" rx="58" ry="16" fill="#f1ede2"/>' +
+      '<ellipse cx="168" cy="128" rx="17" ry="9" fill="#fff"/><circle cx="168" cy="127" r="6" fill="' + C.yema + '"/>' +
+      '<path d="M190 122q9-8 18 0t18 0l-3 10q-7 6-15 0t-18 0z" fill="' + C.ladr + '"/><ellipse cx="206" cy="140" rx="14" ry="6" fill="#b5522b"/>' +
+      '<circle cx="158" cy="142" r="7" fill="' + C.rojo + '"/><circle cx="224" cy="142" r="5" fill="#7a4a24"/>' +
+      '<g fill="' + C.gr + '"><rect x="108" y="116" width="3" height="30" rx="1.5"/><rect x="274" y="116" width="3" height="30" rx="1.5"/></g>' + taza(246, 94);
+  };
+  var camden = function () {
+    var ladrillos = '', i;
+    for (i = 1; i < 9; i++) ladrillos += '<path d="M0 ' + (i * 20) + 'h320" stroke="#6a3328" stroke-width="1.2"/>';
+    var toldo = '', k;
+    for (k = 0; k < 6; k++) toldo += '<path d="M' + (30 + k * 24) + ' 64h24l-3 18h-18z" fill="' + (k % 2 ? C.bl : C.rojo) + '"/>';
+    return R(0, 0, 320, 180, '#7a3f31') + ladrillos + R(24, 22, 150, 28, C.noche, 4) + '<text x="99" y="42" text-anchor="middle" font-family="Roboto,sans-serif" font-size="17" font-weight="700" fill="' + C.yema + '" letter-spacing="4">CAMDEN</text>' +
+      toldo + R(30, 82, 144, 38, C.lad2) + R(30, 82, 144, 4, C.lad3) + '<g>' + [0, 1, 2, 3, 4].map(function (j) { return R(38 + j * 28, 94, 18, 22, [C.tq, C.yema, C.rojo, C.verde, C.naranja][j], 2); }).join('') + '</g>' +
+      guirnalda(0, 320, 12) + '<g fill="' + C.yema + '"><circle cx="200" cy="40" r="6"/><circle cx="230" cy="52" r="6"/><circle cx="260" cy="40" r="6"/></g><path d="M200 12v22M230 14v32M260 12v22" stroke="' + C.gr + '"/>' +
+      R(0, 124, 320, 56, '#1d4a5c') + R(0, 120, 320, 6, C.lad3) + ondas(144, C.bl) +
+      '<path d="M190 138h110l-12 20h-86z" fill="' + C.rojo + '"/>' + R(214, 120, 64, 18, C.verde2, 3) + R(222, 124, 12, 8, C.yema, 1.5) + R(242, 124, 12, 8, C.yema, 1.5) + R(262, 124, 10, 8, C.yema, 1.5) + R(232, 108, 6, 14, C.gr2) + farola(310, 124, 40);
+  };
+  var hyde = function () {
+    return nubes() + R(0, 70, 320, 30, '#2a4a3a') + '<g fill="' + C.verde2 + '"><ellipse cx="40" cy="74" rx="40" ry="16"/><ellipse cx="280" cy="76" rx="44" ry="18"/></g>' +
+      R(0, 100, 320, 80, C.agua) + ondas(112, C.bl) +
+      '<path d="M90 100v-12a50 24 0 0 1 140 0v12z" fill="' + C.piedra2 + '" opacity=".0"/>' + R(96, 86, 128, 8, C.piedra) + '<g fill="' + C.noche + '">' + [0, 1, 2].map(function (j) { return '<path d="M' + (108 + j * 38) + ' 100v-8a12 8 0 0 1 24 0v8z"/>'; }).join('') + '</g>' + R(96, 94, 128, 6, C.piedra2) +
+      suelo(150, '#2a4a3a') + R(0, 148, 320, 4, C.lad3) + arbol(36, 150, 1.5) + arbol(284, 152, 1.7) + arbol(70, 150, 1) +
+      '<path d="M170 136q-10-24 8-30q10 2 6 14q8-2 10 6q-6 12-24 10z" fill="' + C.bl + '"/><path d="M178 106q-4-14 6-16l6 4-6 4z" fill="' + C.bl + '"/><path d="M190 92l8 2-8 4z" fill="' + C.naranja + '"/><circle cx="184" cy="94" r="1.4" fill="' + C.noche + '"/>' +
+      '<path d="M120 150h60M240 150h40" stroke="' + C.lad2 + '" stroke-width="2"/>' + farola(20, 150, 36);
+  };
+  var comidaLondres = function () {
+    var patatas = '', i;
+    for (i = 0; i < 9; i++) patatas += '<rect x="' + (200 + (i % 5) * 9) + '" y="' + (112 + (i % 3) * 5) + '" width="6" height="26" rx="2" fill="#e6b84a" transform="rotate(' + ((i * 17) % 40 - 20) + ' ' + (203 + (i % 5) * 9) + ' 130)"/>';
+    return mesa() + '<g transform="rotate(-4 160 130)">' + R(40, 96, 230, 70, '#efe9d8', 3) + '<path d="M54 110h80M54 122h60M54 134h96M54 146h70M150 110h40" stroke="' + C.gr + '" stroke-width="3" opacity=".7"/></g>' +
+      '<path d="M70 132q36-38 96-10q-30 36-96 10z" fill="' + C.lad + '"/><path d="M84 130q30-24 66-8M94 138q24-12 52-8" fill="none" stroke="' + C.lad3 + '" stroke-width="2.4" stroke-linecap="round"/>' + patatas +
+      '<path d="M176 140l14-8 8 10-14 8z" fill="' + C.yema + '"/>' +
+      '<path d="M252 70h34l-4 66h-26z" fill="' + C.yema + '" opacity=".95"/><path d="M252 70h34l-1 12h-32z" fill="' + C.bl + '"/><path d="M286 84h8a8 8 0 0 1 0 22h-9" fill="none" stroke="' + C.bl + '" stroke-width="4"/>';
+  };
+  var buckingham = function () {
+    var cols = '', i, verja = '';
+    for (i = 0; i < 6; i++) cols += R(128 + i * 12, 70, 5, 34, C.bl);
+    for (i = 0; i < 24; i++) verja += '<path d="M' + (8 + i * 13) + ' 156v-24" stroke="' + C.noche + '" stroke-width="2.4"/><path d="M' + (8 + i * 13) + ' 130l-2.4 3h4.8z" fill="' + C.oro + '"/>';
+    return nubes() + R(30, 70, 260, 56, C.piedra) + R(22, 64, 276, 8, C.piedra2) + R(120, 54, 80, 50, C.piedra) + '<path d="M116 56L160 36 204 56z" fill="' + C.piedra2 + '"/>' + cols + '<circle cx="160" cy="52" r="5" fill="' + C.oro + '"/>' +
+      ventanas(40, 80, 5, 2, 14, 20, C.noche, 8, 12) + ventanas(214, 80, 5, 2, 14, 20, C.noche, 8, 12) + R(150, 84, 20, 20, C.noche, 10) +
+      R(158, 24, 2, 14, C.gr) + R(160, 24, 14, 9, C.rojo) + R(160, 27, 14, 3, C.bl) + R(0, 126, 320, 54, '#6b6256') + R(0, 130, 320, 26, '#7a7062') + R(143, 108, 34, 20, C.oro, 2) + verja + R(0, 156, 320, 3, C.noche) +
+      '<g><ellipse cx="288" cy="86" rx="9" ry="12" fill="' + C.noche + '"/><circle cx="288" cy="98" r="5" fill="' + C.piel + '"/>' + R(280, 102, 16, 32, C.rojo, 3) + R(281, 134, 14, 18, C.noche) + '<path d="M288 102v30" stroke="' + C.oro + '" stroke-width="1.6"/><path d="M299 104v50" stroke="' + C.gr + '" stroke-width="2"/></g>';
+  };
+  var bigBenEscena = function (noche) {
+    return (noche ? luna(40, 30) : nubes()) + parlamento(8, 130, 160, noche) + bigBen(214, 130, noche) +
+      R(0, 130, 320, 50, noche ? '#0e2f3a' : C.agua) + ondas(150, noche ? C.yema : C.tq) +
+      R(0, 140, 320, 12, C.gr2) + R(0, 136, 320, 4, C.gr) + '<g fill="' + C.gr2 + '">' + [0, 1, 2, 3, 4, 5].map(function (j) { return '<path d="M' + (j * 56 + 6) + ' 152v8a22 14 0 0 1 44 0v-8z" fill="' + C.gr2 + '"/>'; }).join('') + '</g>' +
+      autobus(180, 100, .72) + farola(20, 138, 26) + farola(300, 138, 26);
+  };
+  var eye = function () {
+    return sol(86, 130, 34, C.naranja) + nubes() + '<g opacity=".0"></g>' + R(0, 146, 320, 34, C.agua) + ondas(156, C.bl) + R(0, 142, 320, 6, C.gr2) + ruedaEye(172, 78, 58, false) + farola(20, 144, 30) + farola(300, 144, 30);
+  };
+  var trafalgar = function () {
+    var palomas = '<g fill="' + C.gr + '"><ellipse cx="60" cy="152" rx="6" ry="3.5"/><circle cx="65" cy="149" r="2.4"/><ellipse cx="250" cy="156" rx="6" ry="3.5"/><circle cx="255" cy="153" r="2.4"/><ellipse cx="214" cy="164" rx="5" ry="3"/><circle cx="218" cy="161" r="2"/></g>';
+    var fuente = function (x) { return '<ellipse cx="' + x + '" cy="142" rx="36" ry="9" fill="' + C.tq2 + '"/><ellipse cx="' + x + '" cy="140" rx="36" ry="9" fill="none" stroke="' + C.piedra2 + '" stroke-width="3.5"/><path d="M' + x + ' 140q-8-30-18-18M' + x + ' 140q8-30 18-18M' + x + ' 140v-34" stroke="' + C.bl + '" stroke-width="2" fill="none" opacity=".85"/>'; };
+    return nubes() + R(20, 78, 280, 54, C.piedra2) + R(20, 72, 280, 6, C.piedra) + '<g>' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (j) { return R(60 + j * 28, 84, 6, 40, C.bl); }).join('') + '</g>' +
+      '<path d="M58 76l102-24 102 24z" fill="' + C.piedra + '"/>' +
+      suelo(132, '#6b6256') + R(0, 130, 320, 3, C.gr) + fuente(80) + fuente(240) +
+      R(154, 24, 12, 90, C.piedra) + R(150, 20, 20, 6, C.piedra2) + R(148, 112, 24, 22, C.piedra2) + '<path d="M156 24q4-20 4-20q0 0 4 20z" fill="' + C.gr + '"/>' + R(154, 24, 12, 3, C.lad3) +
+      '<g fill="' + C.lad3 + '"><path d="M132 132q10-16 20-8l-2 8z"/><path d="M188 132q-10-16-20-8l2 8z"/></g>' + palomas;
+  };
+  var piccadilly = function () {
+    var pantallas = R(14, 30, 70, 46, C.rojo, 3) + '<text x="49" y="58" text-anchor="middle" font-family="Roboto,sans-serif" font-size="14" font-weight="700" fill="' + C.bl + '">LIVE</text>' +
+      R(100, 22, 54, 30, C.tq2, 3) + '<circle cx="127" cy="37" r="9" fill="' + C.yema + '"/>' + R(170, 34, 60, 34, C.azul, 3) + '<path d="M180 60l12-18 10 12 8-8 14 14z" fill="' + C.bl + '"/>' + R(244, 26, 62, 42, C.naranja, 3) + '<text x="275" y="53" text-anchor="middle" font-family="Roboto,sans-serif" font-size="11" font-weight="700" fill="' + C.noche + '">SHOW</text>';
+    return R(0, 18, 320, 118, '#1a2c3f') + pantallas + ventanas(10, 84, 12, 2, 26, 22, C.yema, 12, 14) + suelo(136, '#161d26') + R(0, 134, 320, 3, C.gr2) + '<path d="M0 156h320" stroke="' + C.bl + '" stroke-width="2" stroke-dasharray="16 14" opacity=".4"/>' +
+      '<ellipse cx="130" cy="148" rx="32" ry="8" fill="' + C.gr2 + '"/><ellipse cx="130" cy="146" rx="32" ry="8" fill="none" stroke="' + C.gr + '" stroke-width="2"/>' + R(124, 120, 12, 26, C.gr) + R(120, 110, 20, 12, C.gr) +
+      '<path d="M130 82l10 10-6 10-6-4-6 4-6-10z" fill="' + C.oro + '"/><path d="M144 76l-24 20" stroke="' + C.oro + '" stroke-width="2.4"/><path d="M122 98l-10 8" stroke="' + C.oro + '" stroke-width="3" stroke-linecap="round"/>' +
+      autobus(190, 106, .6) + '<g fill="' + C.yema + '" opacity=".16"><ellipse cx="50" cy="140" rx="40" ry="8"/><ellipse cx="270" cy="140" rx="40" ry="8"/></g>';
+  };
+  var portada = function () {
+    return nubes() + sol(266, 44, 20, C.yema) + bigBen(66, 128, false) + parlamento(0, 128, 40, false) + ruedaEye(204, 78, 50, false) +
+      R(0, 128, 320, 52, C.agua) + ondas(144, C.tq) + R(0, 148, 320, 32, C.gr2) + R(0, 144, 320, 5, C.gr) + autobus(104, 112, .8) + cabina(274, 148);
+  };
+
+  ILU['l-desayuno'] = marco(desayuno());
+  ILU['l-camden'] = marco(camden());
+  ILU['l-hyde'] = marco(hyde());
+  ILU['l-comida'] = marco(comidaLondres());
+  ILU['l-buckingham'] = marco(buckingham());
+  ILU['l-bigben'] = marco(bigBenEscena(false));
+  ILU['l-eye'] = marco(eye());
+  ILU['l-trafalgar'] = marco(trafalgar());
+  ILU['l-piccadilly'] = marco(piccadilly(), C.noche);
+  ILU['l-tower'] = marco(luna(40, 34) + puenteTower(true), C.noche);
+  ILU['l-final'] = marco(fuegos(70, 40, 26, C.yema) + fuegos(250, 36, 30, C.tq) + fuegos(160, 26, 22, C.rojo) + puenteTower(true), C.noche);
+  ILU['l-portada'] = marco(portada());
+})();
+
+/* ====== RUTA · Londres (un día entre paseo y metro) ======
+   De Camden al Tower Bridge pasando por los grandes clásicos del centro.
+   Los trayectos largos (Camden–Hyde Park, Piccadilly–Tower Bridge) se hacen en metro.
+   nivel: 3 imprescindible · 2 recomendado · 1 si da tiempo */
+var LONDRES = {
+  id: 'londres',
+  portada: 'l-portada',
+  titulo: 'Londres: de Camden al Tower Bridge',
+  juego: 'Conquista Londres',
+  ciudad: 'Londres',
+  pais: 'Reino Unido',
+  fecha: null,
+  fechaTexto: 'Cuando queráis',
+  inicio: '09:30',
+  fin: '20:00',
+  finExpres: '16:30',
+  nota: 'Al caer la noche, el Tower Bridge iluminado',
+  centro: [51.5110, -0.1250],
+  epilogo: { hora: '20:30', titulo: 'Última luz sobre el Támesis', ilu: 'l-final', ahora: '¡Londres conquistado!', texto: 'El Tower Bridge encendido sobre el río cierra el día. ¡Hasta el próximo viaje!' },
+  rangos: [[0, 'Turistas'], [150, 'Paseantes'], [300, 'Exploradores'], [450, 'Londinenses de adopción'], [600, 'Leyendas del Big Ben']],
+  consejos: [
+    'En invierno anochece hacia las 16:00: dejad el Tower Bridge para el final, con las luces encendidas.',
+    'Entre zonas lejanas, el metro (el Tube) con tarjeta sin contacto es lo más cómodo. El tramo de Buckingham al Big Ben, al London Eye y a Trafalgar se hace andando.',
+    'Para subir al London Eye, reservad la entrada con antelación y ahorraréis cola.',
+    'El cambio de guardia de Buckingham no es todos los días: miradlo antes si queréis verlo.'
+  ],
+  paradas: [
+    { id: 'l-desayuno', hora: '09:30', nombre: 'Desayuno inglés', tipo: 'comida', nivel: 2, dur: '45 min',
+      texto: 'Para empezar, un full English: huevo, bacon, alubias, tostada y té con leche.' },
+    { id: 'l-camden', hora: '10:30', nombre: 'Camden Market', tipo: 'paseo', nivel: 3, lat: 51.54238, lng: -0.14719, dur: '1 h 30 min',
+      texto: 'El mercado junto al canal, con puestos de comida de todo el mundo, tiendas alternativas y mucho color. Paseo sin prisa.' },
+    { id: 'l-hyde', hora: '12:30', nombre: 'Hyde Park', tipo: 'paseo', nivel: 3, lat: 51.50700, lng: -0.16310, dur: '45 min',
+      texto: 'El gran parque real de Londres, con el lago Serpentine. En Navidad suele instalarse aquí Winter Wonderland.' },
+    { id: 'l-comida', hora: '13:30', nombre: 'Fish and chips', tipo: 'comida', nivel: 2, dur: '1 h',
+      texto: 'Pescado rebozado con patatas y vinagre de malta, en un pub o en un local de barrio: el clásico de Londres.' },
+    { id: 'l-buckingham', hora: '14:45', nombre: 'Buckingham Palace', tipo: 'monumento', nivel: 3, lat: 51.50083, lng: -0.14266, dur: '35 min',
+      texto: 'La residencia oficial del rey en Londres. La foto, desde las verjas, con los guardias y el monumento a Victoria delante.' },
+    { id: 'l-bigben', hora: '15:30', nombre: 'Big Ben y el Parlamento', tipo: 'monumento', nivel: 3, lat: 51.50070, lng: -0.12457, dur: '45 min',
+      texto: 'El Big Ben es en realidad la campana; la torre se llama Elizabeth Tower. Foto con el Parlamento y paseo por el puente de Westminster.' },
+    { id: 'l-eye', hora: '16:20', nombre: 'London Eye', tipo: 'monumento', nivel: 2, lat: 51.50333, lng: -0.11972, dur: '50 min',
+      texto: 'La noria de 135 metros a orillas del Támesis. Una vuelta dura unos 30 minutos, con Londres a vuestros pies.' },
+    { id: 'l-trafalgar', hora: '17:20', nombre: 'Trafalgar Square', tipo: 'monumento', nivel: 2, lat: 51.50806, lng: -0.12806, dur: '30 min',
+      texto: 'La plaza de la columna de Nelson, con los leones, las fuentes y la National Gallery detrás.' },
+    { id: 'l-piccadilly', hora: '18:00', nombre: 'Piccadilly Circus', tipo: 'monumento', nivel: 3, lat: 51.51009, lng: -0.13464, dur: '40 min',
+      texto: 'El cruce de las grandes pantallas luminosas, junto a la fuente con la estatua de Eros. De noche es puro Londres.' },
+    { id: 'l-tower', hora: '19:00', nombre: 'Tower Bridge', tipo: 'monumento', nivel: 3, lat: 51.50552, lng: -0.07537, dur: '1 h',
+      texto: 'El puente más famoso de Londres, con sus dos torres y las pasarelas altas. Iluminado de noche, es la mejor foto del día.' }
+  ],
+  comidas: []
+};
+Object.assign(JUEGO, {
+  'l-desayuno': { insignia: 'Full English', reto: 'Foto del plato con huevo, bacon y alubias.' },
+  'l-camden': { insignia: 'Camden', expres: '09:30', reto: 'Foto junto al canal con los puestos detrás.' },
+  'l-hyde': { insignia: 'Serpentine', reto: 'Foto con el lago de Hyde Park detrás.' },
+  'l-comida': { insignia: 'Fish & chips', reto: 'Foto del primer bocado.' },
+  'l-buckingham': { insignia: 'Palacio', expres: '11:30', reto: 'Foto juntos con el palacio detrás.' },
+  'l-bigben': { insignia: 'Big Ben', expres: '12:15', reto: 'Foto con la torre y, si cuela, un autobús rojo.' },
+  'l-eye': { insignia: 'London Eye', expres: '13:00', reto: 'Foto con la noria detrás o desde una de sus cabinas.' },
+  'l-trafalgar': { insignia: 'Trafalgar', reto: 'Foto con los leones de la columna de Nelson.' },
+  'l-piccadilly': { insignia: 'Piccadilly', expres: '14:15', reto: 'Foto con las pantallas luminosas detrás.' },
+  'l-tower': { insignia: 'Tower Bridge', expres: '15:30', reto: 'Foto con el puente detrás, de día o iluminado.' }
+});
+RUTAS.londres = LONDRES;
 var RUTA = (function () {
   var a = null;
   try { a = localStorage.getItem('miruta:activa'); } catch (e) { /* sin almacenamiento */ }
@@ -3216,7 +3454,8 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     'España': '<rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/>',
     'Francia': '<rect width="10" height="20" fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ef4135"/>',
     'Italia': '<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce2b37"/>',
-    'Suiza': '<rect width="30" height="20" fill="#da291c"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/>'
+    'Suiza': '<rect width="30" height="20" fill="#da291c"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/>',
+    'Reino Unido': '<rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="3.6"/>'
   };
   var banderita = function (p) { return BANDERITA[p] ? '<svg class="banderita" viewBox="0 0 30 20" aria-hidden="true">' + BANDERITA[p] + '</svg>' : ''; };
   function tarjetas() {
