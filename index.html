@@ -276,6 +276,14 @@ span.insignia { cursor: default; }
 .album figure { margin: 0; display: grid; gap: 4px; }
 .album img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
 .album figcaption { font-size: 12px; color: var(--muted); }
+.foto-btn { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; border-radius: 12px; }
+.foto-btn:focus-visible { outline: 2px solid var(--dorado); outline-offset: 2px; }
+/* Foto ampliada a pantalla completa */
+.visor { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100svh; max-height: none; margin: 0; padding: 0; border: 0; background: #050c12; color: var(--texto); }
+.visor[open] { display: grid; grid-template-rows: 1fr auto; place-items: center; gap: 10px; padding: max(16px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); }
+.visor img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 10px; touch-action: pinch-zoom; }
+.visor-t { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
+.visor .redondo { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 1; }
 .creditos { font-size: 12px; }
 
 /* Mis rutas: cuadro de mando inicial */
@@ -565,6 +573,11 @@ span.insignia { cursor: default; }
 </section>
 
 <dialog class="hoja" id="hoja" aria-labelledby="hoja-t"></dialog>
+<dialog class="visor" id="visor" aria-label="Foto ampliada">
+  <button type="button" class="redondo" data-cerrar-visor="1" aria-label="Cerrar foto"></button>
+  <img alt="">
+  <p class="visor-t"></p>
+</dialog>
 <div class="premio" id="premio" aria-live="polite"></div>
 <div class="confeti" id="confeti" aria-hidden="true"></div>
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
@@ -2593,7 +2606,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       ? '<div class="foto-acc">' + subir('Cambiar foto') +
         '<button type="button" class="desmarcar peligro" data-a="borrar-foto" data-id="' + p.id + '">' + (borrarPendiente === p.id ? 'Toca otra vez para borrar' : 'Borrar foto') + '</button></div>'
       : (m.reto ? '<div class="foto-acc">' + subir('Añadir foto') + '</div>' : '');
-    var reto = '<p>' + esc(g.reto || '') + '</p>' + (FOTOS[p.id] ? '<img class="foto" src="' + FOTOS[p.id] + '" alt="Vuestra foto en ' + esc(p.nombre) + '">' : '') + accFoto +
+    var reto = '<p>' + esc(g.reto || '') + '</p>' + (FOTOS[p.id] ? '<button type="button" class="foto-btn" data-ampliar="1" aria-label="Ampliar vuestra foto en ' + esc(p.nombre) + '"><img class="foto" src="' + FOTOS[p.id] + '" alt="Vuestra foto en ' + esc(p.nombre) + '"></button>' : '') + accFoto +
       (m.reto ? '<p class="hecho-t">' + ico('bandera') + '¡Bandera plantada!</p>' :
         '<div class="acciones"><label class="pill activa">' + ico('camara') + 'Hacer foto<input type="file" accept="image/*" capture="environment" data-foto="' + p.id + '" hidden></label>' +
         '<button type="button" class="pill" data-a="reto" data-id="' + p.id + '">' + ico('check') + '¡Hecho!</button></div>');
@@ -2640,7 +2653,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
           NIVELES.map(function (p) { var ok = superado(p.id); return '<button type="button" class="insignia' + (ok ? ' ok' : '') + '" data-nivel="' + p.id + '"><span class="mk n2' + (ok ? ' ok' : '') + '">' + ico(ok ? 'bandera' : 'candado') + '</span><small>' + esc((JUEGO[p.id] || {}).insignia || p.nombre) + '</small></button>'; }).join('') +
           esp.map(function (e) { return '<span class="insignia' + (e.ok ? ' ok' : '') + '"><span class="mk n2' + (e.ok ? ' ok' : '') + '">' + ico(e.ok ? e.icono : 'candado') + '</span><small>' + esc(e.nombre) + '</small></span>'; }).join('') +
         '</div>' +
-        '<h3 class="punto">Álbum</h3>' + (fotos.length ? '<div class="album">' + fotos.map(function (p) { return '<figure><img src="' + FOTOS[p.id] + '" alt="' + esc(p.nombre) + '"><figcaption>' + p.hora + ' · ' + esc(p.nombre) + '</figcaption></figure>'; }).join('') + '</div>' : '<p class="nota">Las fotos de los retos aparecerán aquí.</p>') +
+        '<h3 class="punto">Álbum</h3>' + (fotos.length ? '<div class="album">' + fotos.map(function (p) { return '<figure><button type="button" class="foto-btn" data-ampliar="1" aria-label="Ampliar foto: ' + esc(p.nombre) + '"><img src="' + FOTOS[p.id] + '" alt="' + esc(p.nombre) + '"></button><figcaption>' + p.hora + ' · ' + esc(p.nombre) + '</figcaption></figure>'; }).join('') + '</div>' : '<p class="nota">Las fotos de los retos aparecerán aquí.</p>') +
         '<h3 class="punto">Pequeños detalles</h3><ul class="ver">' + RUTA.consejos.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' +
         '<p class="nota creditos">Autor: <strong>Juan Felipe Olivar Londoño</strong> · Ruta: itinerario «' + esc(RUTA.titulo) + '» · Mapas © OpenStreetMap y Esri · Leaflet.</p>' +
         '<button type="button" class="pill peligro" data-a="reiniciar">' + ico('reiniciar') + (confirmar ? 'Pulsa otra vez para borrar todo' : 'Reiniciar el juego') + '</button>' +
@@ -2894,6 +2907,21 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (hoja.open && /^#(nivel-|logros|resumen|nueva)/.test(location.hash)) location.replace('#' + clave); /* una hoja sustituye a otra: Atrás vuelve al mapa */
     else location.hash = clave;
   }
+  /* Foto ampliada: un toque la abre a pantalla completa y otro la cierra */
+  var visor = $('#visor');
+  visor.querySelector('[data-cerrar-visor]').innerHTML = ico('cerrar');
+  function verFoto(img) {
+    var v = visor.querySelector('img');
+    v.src = img.src; v.alt = img.alt;
+    visor.querySelector('.visor-t').textContent = img.alt;
+    if (visor.showModal) visor.showModal(); else visor.setAttribute('open', '');
+  }
+  visor.addEventListener('click', function () { visor.close(); });
+  window.addEventListener('hashchange', function () { if (visor.open) visor.close(); });
+  hoja.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-ampliar]');
+    if (b && b.querySelector('img')) verFoto(b.querySelector('img'));
+  });
   function cerrarHoja() { if (hoja.open) hoja.close(); hoja.dataset.clave = ''; confirmar = false; }
   function volver() { if (/^#(nivel-|logros|resumen|nueva)/.test(location.hash)) history.back(); else cerrarHoja(); }
   hoja.addEventListener('cancel', function (ev) { ev.preventDefault(); volver(); });
