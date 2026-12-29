@@ -2699,14 +2699,14 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       : '<p>' + (dist != null ? 'Estáis a ' + metros(dist) + ' · ' + aPie(dist) + ' min. ' : (p.tramo ? 'Desde la parada anterior: ' + aPie(p.tramo) + ' min a pie. ' : '')) + 'Con «Sígueme», al entrar en el círculo de ' + RADIO + ' m se pone OK solo.</p>' +
         '<button type="button" class="pill" data-a="llegada" data-id="' + p.id + '">' + ico('pin') + 'Estamos aquí</button>';
     /* Foto: se puede cambiar o borrar en cualquier momento, sin tocar el progreso */
-    var subir = function (texto) { return '<label class="desmarcar">' + texto + '<input type="file" accept="image/*" capture="environment" data-foto="' + p.id + '"></label>'; };
+    var subir = function (texto) { return '<label class="desmarcar">' + texto + '<input type="file" accept="image/*" data-foto="' + p.id + '"></label>'; };
     var accFoto = FOTOS[p.id]
       ? '<div class="foto-acc">' + subir('Cambiar foto') +
         '<button type="button" class="desmarcar peligro" data-a="borrar-foto" data-id="' + p.id + '">' + (borrarPendiente === p.id ? 'Toca otra vez para borrar' : 'Borrar foto') + '</button></div>'
       : (m.reto ? '<div class="foto-acc">' + subir('Añadir foto') + '</div>' : '');
     var reto = '<p>' + esc(g.reto || '') + '</p>' + (FOTOS[p.id] ? '<button type="button" class="foto-btn" data-ampliar="1" aria-label="Ampliar vuestra foto en ' + esc(p.nombre) + '"><img class="foto" src="' + FOTOS[p.id] + '" alt="Vuestra foto en ' + esc(p.nombre) + '"></button>' : '') + accFoto +
       (m.reto ? '<p class="hecho-t">' + ico('bandera') + '¡Bandera plantada!</p>' :
-        '<div class="acciones"><label class="pill activa">' + ico('camara') + 'Hacer foto<input type="file" accept="image/*" capture="environment" data-foto="' + p.id + '" hidden></label>' +
+        '<div class="acciones"><label class="pill activa">' + ico('camara') + 'Hacer o subir foto<input type="file" accept="image/*" data-foto="' + p.id + '" hidden></label>' +
         '<button type="button" class="pill" data-a="reto" data-id="' + p.id + '">' + ico('check') + '¡Hecho!</button></div>');
     var extra = '';
     if (p.eleccion) extra = '<div class="opciones">' + RUTA.comidas.map(function (c) {
