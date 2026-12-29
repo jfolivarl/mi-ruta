@@ -284,6 +284,11 @@ span.insignia { cursor: default; }
 .visor img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 10px; touch-action: pinch-zoom; }
 .visor-t { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
 .visor .redondo { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 1; }
+.visor .redondo.ant, .visor .redondo.sig { top: 50%; right: auto; transform: translateY(-50%); }
+.visor .redondo.ant { left: 8px; }
+.visor .redondo.sig { right: 8px; }
+.visor .redondo.ant svg { transform: scaleX(-1); }
+.visor[data-solo] .redondo.ant, .visor[data-solo] .redondo.sig { display: none; }
 .creditos { font-size: 12px; }
 
 /* Mis rutas: cuadro de mando inicial */
@@ -575,7 +580,9 @@ span.insignia { cursor: default; }
 <dialog class="hoja" id="hoja" aria-labelledby="hoja-t"></dialog>
 <dialog class="visor" id="visor" aria-label="Foto ampliada">
   <button type="button" class="redondo" data-cerrar-visor="1" aria-label="Cerrar foto"></button>
+  <button type="button" class="redondo ant" data-visor-paso="-1" aria-label="Foto anterior"></button>
   <img alt="">
+  <button type="button" class="redondo sig" data-visor-paso="1" aria-label="Foto siguiente"></button>
   <p class="visor-t"></p>
 </dialog>
 <div class="premio" id="premio" aria-live="polite"></div>
@@ -3009,13 +3016,39 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   /* Foto ampliada: un toque la abre a pantalla completa y otro la cierra */
   var visor = $('#visor');
   visor.querySelector('[data-cerrar-visor]').innerHTML = ico('cerrar');
+  var galeria = [], actual = 0, toqueX = null;
+  visor.querySelectorAll('[data-visor-paso]').forEach(function (b) { b.innerHTML = ico('siguiente'); });
+  function pintarFoto() {
+    var f = galeria[actual], v = visor.querySelector('img');
+    v.src = f.src; v.alt = f.alt;
+    visor.querySelector('.visor-t').textContent = f.alt + (galeria.length > 1 ? ' · ' + (actual + 1) + '/' + galeria.length : '');
+  }
+  function pasoFoto(d) {
+    if (galeria.length < 2) return;
+    actual = (actual + d + galeria.length) % galeria.length;
+    pintarFoto();
+  }
   function verFoto(img) {
-    var v = visor.querySelector('img');
-    v.src = img.src; v.alt = img.alt;
-    visor.querySelector('.visor-t').textContent = img.alt;
+    galeria = $$('#hoja [data-ampliar] img');
+    actual = Math.max(0, galeria.indexOf(img));
+    visor.toggleAttribute('data-solo', galeria.length < 2);
+    pintarFoto();
     if (visor.showModal) visor.showModal(); else visor.setAttribute('open', '');
   }
-  visor.addEventListener('click', function () { visor.close(); });
+  visor.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-visor-paso]');
+    if (b) { ev.stopPropagation(); pasoFoto(+b.dataset.visorPaso); return; }
+    visor.close();
+  });
+  visor.addEventListener('keydown', function (ev) {
+    if (ev.key === 'ArrowLeft') pasoFoto(-1); else if (ev.key === 'ArrowRight') pasoFoto(1);
+  });
+  visor.addEventListener('touchstart', function (ev) { toqueX = ev.touches.length === 1 ? ev.touches[0].clientX : null; }, { passive: true });
+  visor.addEventListener('touchend', function (ev) {
+    if (toqueX === null) return;
+    var dx = ev.changedTouches[0].clientX - toqueX; toqueX = null;
+    if (Math.abs(dx) > 50) { ev.preventDefault(); pasoFoto(dx < 0 ? 1 : -1); }
+  });
   window.addEventListener('hashchange', function () { if (visor.open) visor.close(); });
   hoja.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-ampliar]');
