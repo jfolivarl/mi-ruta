@@ -678,7 +678,9 @@ var CATALOGO = [
   { id: 'milan', lista: true, pais: ['Italia'], nombre: 'Conquista Milán', lugares: ['Milán', 'Navigli'], desde: '', hasta: '', fechas: 'Cuando queráis · un día a pie', ilu: 'n30-navigli',
     texto: 'El Duomo, la Galleria, la Scala y el Camparino, comida milanesa y Aperol al atardecer en los Navigli. ¡Hasta el próximo viaje!' },
   { id: 'londres', lista: true, pais: ['Reino Unido'], nombre: 'Conquista Londres', lugares: ['Londres'], desde: '', hasta: '', fechas: 'Cuando queráis · un día entre paseo y metro', ilu: 'l-portada',
-    texto: 'De Camden al Tower Bridge: Hyde Park, Buckingham, el Big Ben, el London Eye, Trafalgar y Piccadilly. Al final, el puente iluminado.' }
+    texto: 'De Camden al Tower Bridge: Hyde Park, Buckingham, el Big Ben, el London Eye, Trafalgar y Piccadilly. Al final, el puente iluminado.' },
+  { id: 'tirano', lista: true, pais: ['Italia'], nombre: 'Conquista Tirano', lugares: ['Tirano'], desde: '', hasta: '', fechas: 'Cuando queráis · una mañana a pie', ilu: 't-portada',
+    texto: 'La estación del Bernina, la basílica de la Madonna di Tirano y el Palazzo Salis, en tres paradas tranquilas.' }
 ];
 
 /* ====== ILUSTRACIONES · Toulouse y comunes (SVG propias, estilo plano) ====== */
@@ -2369,6 +2371,102 @@ Object.assign(JUEGO, {
   'l-tower': { insignia: 'Tower Bridge', expres: '15:30', reto: 'Foto con el puente detrás, de día o iluminado.' }
 });
 RUTAS.londres = LONDRES;
+
+/* ====== ILUSTRACIONES · Tirano ====== */
+(function () {
+  var C = { cielo: '#13263a', noche: '#0b1722', suelo: '#0f1e2d', lad3: '#8C6D24', oro: '#D6AD55', tq2: '#14808A', bl: '#e8eef4', gr: '#9fb0c0', gr2: '#5a6b7c', rojo: '#c0392b', rojo2: '#93302a', ladr: '#8a4636', verde: '#2f8a5b', verde2: '#24543f', yema: '#FEBF04', piedra: '#e3d6b8', piedra2: '#c9b98f', ocre: '#d9b48a', pizarra: '#4a6a78', monte: '#1f3a4d' };
+  var marco = function (dentro, fondo) {
+    return '<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="' + (fondo || C.cielo) + '"/>' +
+      '<g fill="' + C.oro + '" opacity=".7"><circle cx="34" cy="24" r="1.4"/><circle cx="92" cy="14" r="1"/><circle cx="268" cy="20" r="1.4"/><circle cx="296" cy="44" r="1"/><circle cx="180" cy="10" r="1"/></g>' + dentro + '</svg>';
+  };
+  var R = function (x, y, w, h, c, rx) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"' + (rx ? ' rx="' + rx + '"' : '') + ' fill="' + c + '"/>'; };
+  var suelo = function (y, c) { return R(0, y, 320, 180 - y, c || C.suelo); };
+  var sol = function (x, y, r, c) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (c || C.oro) + '"/>'; };
+  var luna = function (x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="14" fill="' + C.bl + '"/><circle cx="' + (x + 6) + '" cy="' + (y - 5) + '" r="12" fill="' + C.noche + '"/>'; };
+  var montes = function (y, c) {
+    return '<path d="M0 ' + y + 'L46 ' + (y - 46) + 'l30 22 50-60 50 48 36-26 60 40 48-20v' + (180 - y + 40) + 'H0z" fill="' + c + '"/>' +
+      '<path d="M110 ' + (y - 84) + 'l16-20 18 18-10-2-9 7zM38 ' + (y - 38) + 'l8-8 8 6zM204 ' + (y - 44) + 'l8-6 10 8z" fill="' + C.bl + '"/>';
+  };
+  var cipres = function (x, y, h) { return R(x - 1.5, y - 6, 3, 6, C.lad3) + '<path d="M' + x + ' ' + (y - h) + 'q9 ' + (h * .5) + ' 6 ' + (h - 6) + 'h-12q-3-' + (h * .5) + ' 6-' + (h - 6) + 'z" fill="' + C.verde2 + '"/>'; };
+  var viñedo = function (y) {
+    var s = '', i;
+    for (i = 0; i < 7; i++) s += '<path d="M' + (-20 + i * 58) + ' 180L' + (50 + i * 40) + ' ' + y + '" stroke="' + C.verde + '" stroke-width="5" opacity=".75"/>';
+    return R(0, y, 320, 180 - y, '#2a3d2a') + s;
+  };
+  var tren = function (x, y, n) {
+    var t = '', k, j;
+    for (k = 0; k < n; k++) {
+      t += R(k * 66, 0, 62, 28, C.rojo, 5) + R(k * 66, 20, 62, 3, C.rojo2);
+      for (j = 0; j < 4; j++) t += R(k * 66 + 6 + j * 14, 4, 11, 11, C.bl, 2);
+      t += '<circle cx="' + (k * 66 + 12) + '" cy="30" r="4" fill="' + C.noche + '"/><circle cx="' + (k * 66 + 50) + '" cy="30" r="4" fill="' + C.noche + '"/>';
+    }
+    return '<g transform="translate(' + x + ' ' + y + ')">' + t + '</g>';
+  };
+  var via = function (y) { return R(0, y, 320, 4, C.gr) + '<path d="M0 ' + (y + 7) + 'h320" stroke="' + C.lad3 + '" stroke-width="4" stroke-dasharray="4 8"/>'; };
+  var basilica = function (noche) {
+    var cols = '', i;
+    for (i = 0; i < 4; i++) cols += R(124 + i * 22, 98, 5, 44, C.bl);
+    return R(108, 84, 104, 66, C.piedra) + '<path d="M100 86L160 62 220 86z" fill="' + C.piedra2 + '"/>' + cols +
+      '<path d="M146 150v-30a14 14 0 0 1 28 0v30z" fill="' + C.noche + '"/><circle cx="160" cy="76" r="6" fill="' + (noche ? C.yema : C.noche) + '"/>' +
+      R(132, 48, 56, 18, C.piedra) + R(138, 52, 6, 10, C.noche, 3) + R(157, 52, 6, 10, C.noche, 3) + R(176, 52, 6, 10, C.noche, 3) +
+      '<path d="M130 50a30 30 0 0 1 60 0z" fill="' + C.pizarra + '"/>' + R(156, 12, 8, 10, C.piedra) + '<path d="M154 12h12l-6-8z" fill="' + C.pizarra + '"/><path d="M160 4v-4" stroke="' + C.oro + '" stroke-width="2"/>' +
+      R(232, 52, 30, 98, C.piedra2) + R(228, 38, 38, 22, C.piedra) + R(237, 42, 8, 14, C.noche, 4) + R(251, 42, 8, 14, C.noche, 4) + '<path d="M226 38L247 8 268 38z" fill="' + C.pizarra + '"/>' +
+      R(240, 74, 6, 12, C.noche, 3) + R(240, 100, 6, 12, C.noche, 3) + R(80, 100, 20, 50, C.piedra2) + R(74, 94, 32, 8, C.piedra);
+  };
+  var palacio = function () {
+    var v = '', i;
+    for (i = 0; i < 8; i++) v += R(58 + i * 28, 82, 12, 18, C.noche, 6) + R(58 + i * 28, 112, 12, 18, C.noche, 6);
+    return R(40, 70, 240, 84, C.ocre) + R(34, 60, 252, 12, C.ladr) + R(40, 70, 240, 4, C.piedra2) + v + '<path d="M146 154v-24a14 14 0 0 1 28 0v24z" fill="' + C.noche + '"/>' + R(138, 104, 44, 4, C.piedra) + R(142, 108, 4, 8, C.piedra) + R(174, 108, 4, 8, C.piedra);
+  };
+
+  ILU['t-portada'] = marco(sol(262, 40, 18) + montes(112, C.monte) + suelo(138, '#2a3d2a') + '<g transform="translate(176 71) scale(.5)">' + basilica(false) + '</g>' + via(158) + tren(-30, 128, 3) + cipres(204, 150, 34) + cipres(18, 150, 28));
+  ILU['t-estacion'] = marco(sol(266, 38, 16) + montes(104, C.monte) + R(0, 104, 320, 56, '#33414d') + R(30, 78, 150, 8, C.ladr) + R(36, 86, 4, 40, C.gr2) + R(170, 86, 4, 40, C.gr2) + R(110, 52, 100, 16, C.noche, 3) +
+    '<text x="160" y="64" text-anchor="middle" font-family="Roboto,sans-serif" font-size="11" fill="' + C.oro + '" letter-spacing="2">TIRANO</text>' + R(158, 68, 4, 14, C.gr2) + R(0, 124, 320, 8, '#6b7a82') + tren(90, 100, 3) + via(150) + cipres(300, 126, 30));
+  ILU['t-basilica'] = marco(sol(40, 36, 16) + montes(104, C.monte) + R(0, 104, 320, 20, '#2a3d2a') + basilica(false) + viñedo(150) + cipres(40, 150, 30) + cipres(292, 150, 26));
+  ILU['t-salis'] = marco(sol(272, 34, 14) + montes(96, C.monte) + suelo(100, '#2a3d2a') + palacio() + R(0, 154, 320, 26, '#c9b98f') + R(20, 150, 80, 8, C.verde2, 3) + R(220, 150, 80, 8, C.verde2, 3) + cipres(24, 154, 46) + cipres(296, 154, 46) + cipres(60, 154, 34) + cipres(260, 154, 34) +
+    '<ellipse cx="160" cy="166" rx="18" ry="5" fill="' + C.tq2 + '"/><path d="M160 166v-12" stroke="' + C.bl + '" stroke-width="2"/>');
+  ILU['t-final'] = marco(luna(60, 34) + montes(112, '#17293a') + suelo(138, '#101c18') + '<g transform="translate(170 71) scale(.5)">' + basilica(true) + '</g>' + via(158) + tren(10, 128, 2) + cipres(150, 150, 30), C.noche);
+})();
+
+/* ====== RUTA · Tirano (media mañana a pie, junto a la estación del Bernina) ====== */
+var TIRANO = {
+  id: 'tirano',
+  portada: 't-portada',
+  titulo: 'Tirano: estación, basílica y palacio',
+  juego: 'Conquista Tirano',
+  ciudad: 'Tirano',
+  pais: 'Italia',
+  fecha: null,
+  fechaTexto: 'Cuando queráis',
+  inicio: '10:00',
+  fin: '13:00',
+  finExpres: '11:30',
+  nota: 'Una mañana tranquila al final de la línea del Bernina',
+  centro: [46.2170, 10.1640],
+  epilogo: { hora: '13:00', titulo: 'Comida en la Valtellina', ilu: 't-final', ahora: '¡Tirano conquistado!', texto: 'Para cerrar la mañana, una comida de la Valtellina. ¡Hasta el próximo viaje!' },
+  rangos: [[0, 'Turistas'], [60, 'Paseantes'], [120, 'Exploradores'], [180, 'Tiranenses de adopción'], [240, 'Leyendas de la Valtellina']],
+  consejos: [
+    'La estación y la basílica están a unos 10-15 minutos andando; el centro histórico queda al otro lado, a un paseo tranquilo.',
+    'La basílica suele abrir por la mañana (7:00–12:15) y por la tarde (14:30–19:00): mejor visitarla antes de comer.',
+    'Comprobad antes de ir si el Palazzo Salis está abierto; si no, se ve por fuera y se pasea por el casco antiguo.',
+    'Para comer, probad los platos de la Valtellina: pizzoccheri y sciatt.'
+  ],
+  paradas: [
+    { id: 't-estacion', hora: '10:00', nombre: 'Estación de Tirano', tipo: 'paseo', nivel: 3, lat: 46.21563, lng: 10.16701, dur: '30 min',
+      texto: 'La plaza de la estación, donde llega el tren rojo del Bernina, con los Alpes detrás. Punto de partida del paseo.' },
+    { id: 't-basilica', hora: '10:40', nombre: 'Basílica de la Madonna di Tirano', tipo: 'monumento', nivel: 3, lat: 46.21791, lng: 10.15517, dur: '50 min',
+      texto: 'El gran santuario renacentista de la Valtellina, levantado tras la aparición de la Virgen en 1504. Cúpula, campanario y una plaza muy tranquila. Es la «catedral» de Tirano, aunque oficialmente es una basílica.' },
+    { id: 't-salis', hora: '12:00', nombre: 'Palazzo Salis', tipo: 'monumento', nivel: 2, lat: 46.21688, lng: 10.17485, dur: '45 min',
+      texto: 'El palacio noble del siglo XVII en el casco antiguo, con su jardín. Paseo por el centro histórico y, si abre, visita al museo.' }
+  ],
+  comidas: []
+};
+Object.assign(JUEGO, {
+  't-estacion': { insignia: 'Bernina', expres: '10:00', reto: 'Foto en la plaza de la estación, con el tren rojo si hay uno.' },
+  't-basilica': { insignia: 'Basílica', expres: '10:30', reto: 'Foto juntos con la basílica y su campanario detrás.' },
+  't-salis': { insignia: 'Palazzo Salis', reto: 'Foto con la fachada del palacio o con el jardín.' }
+});
+RUTAS.tirano = TIRANO;
 var RUTA = (function () {
   var a = null;
   try { a = localStorage.getItem('miruta:activa'); } catch (e) { /* sin almacenamiento */ }

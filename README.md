@@ -21,6 +21,7 @@ Cada parada es un nivel, con su ilustración, un texto breve y un reto. La posic
 | Tren Bernina | Suiza | Un día en tren |
 | Conquista Milán | Italia | Un día a pie |
 | Conquista Londres | Reino Unido | Un día entre paseo y metro |
+| Conquista Tirano | Italia | Una mañana a pie |
 
 Ninguna ruta tiene fecha fija: el horario se aplica al día en que se haga. El inicio muestra una tarjeta por ruta, con un filtro por país.
 
@@ -35,6 +36,7 @@ Ninguna ruta tiene fecha fija: el horario se aplica al día en que se haga. El i
 - **Tren Bernina:** St. Moritz y el Bernina Express (Morteratsch, Montebello, Lago Bianco, Alp Grüm) hasta Tirano.
 - **Milán:** el Duomo, la Galleria, la Scala, el Camparino y los Navigli.
 - **Londres:** Camden Market, Hyde Park, Buckingham Palace, el Big Ben, el London Eye, Trafalgar Square, Piccadilly Circus y el Tower Bridge.
+- **Tirano:** la estación del Bernina, la basílica de la Madonna di Tirano y el Palazzo Salis.
 
 ## Funcionalidades
 
