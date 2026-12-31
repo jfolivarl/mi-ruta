@@ -111,6 +111,11 @@ button, input { font: inherit; }
 .pill.peligro { border-color: #b0646f; color: #e7a9b1; }
 .pill.grande { min-height: 52px; font-size: 16px; }
 .pill:disabled { opacity: .45; cursor: default; }
+.pill:active, .redondo:active { transform: scale(.96); filter: brightness(1.25); }
+.pill.abriendo { background: var(--acento); border-color: var(--acento); color: #fff; pointer-events: none; }
+.pill.abriendo svg { display: none; }
+.pill.abriendo::before { content: ''; width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff; border-radius: 50%; animation: giro .7s linear infinite; }
+@keyframes giro { to { transform: rotate(360deg); } }
 .enlace { background: none; border: 0; color: #fff; text-decoration: underline; cursor: pointer; padding: 0; }
 
 /* Mapa */
@@ -3712,9 +3717,12 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       case 'elegir-sitio': elegirSitio(+d.sitio); break;
       case 'borrar-historial': guardarHistorial(null); pintarSitios([], ''); break;
       case 'entrar':
+        if (d.abrir) { t.classList.add('abriendo'); t.textContent = 'Abriendo…'; }
         if (id && id !== RUTA.id && RUTAS[id]) {
           try { localStorage.setItem('miruta:activa', id); sessionStorage.setItem('miruta:entrar', '1'); if (d.abrir) sessionStorage.setItem('miruta:abrir', d.abrir); } catch (e) { /* sin almacenamiento */ }
-          location.reload(); break;
+          if (d.abrir) setTimeout(function () { location.reload(); }, 150); /* deja pintar el «Abriendo…» antes de recargar */
+          else location.reload();
+          break;
         }
         try { localStorage.setItem('miruta:activa', RUTA.id); } catch (e) { /* sin almacenamiento */ }
         mostrarRutas(false);
