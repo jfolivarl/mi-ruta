@@ -576,11 +576,10 @@ span.insignia { cursor: default; }
         <h3 id="crear-t">Nueva ruta</h3>
         <label class="jug">Nombre de la ruta<input id="crear-nombre" type="text" maxlength="40" required placeholder="Por ejemplo: Fin de semana en Lisboa"></label>
         <div class="busca" role="search"><label class="jug" for="crear-buscar">País o destino</label>
-          <div class="busca-fila"><input id="crear-buscar" type="search" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="Portugal, Lisboa, Japón…">
+          <div class="busca-fila"><input id="crear-buscar" type="search" enterkeyhint="search" autocomplete="off" maxlength="60" required placeholder="Portugal, Lisboa, Japón…">
             <button type="button" class="pill activa" data-a="crear-buscar" aria-label="Buscar destino"><svg class="i" aria-hidden="true"><use href="#i-lupa"/></svg></button></div>
           <div class="busca-res" id="crear-res" aria-live="polite"></div></div>
-        <p class="nota" id="crear-donde"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span>Elegid el destino en la lista</span></p>
-        <label class="jug">País (podéis cambiarlo)<input id="crear-pais" type="text" maxlength="30" required placeholder="País"></label>
+        <p class="nota" id="crear-donde" hidden><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span></span></p>
         <div class="acciones"><button type="submit" class="pill activa grande" id="crear-ok"><svg class="i" aria-hidden="true"><use href="#i-bandera"/></svg>Crear ruta</button>
           <button type="button" class="pill grande" data-a="crear-cancelar">Cancelar</button></div>
       </form>
@@ -3865,9 +3864,9 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (!ver) return;
     $('#crear-t').textContent = d ? 'Editar la ruta' : 'Nueva ruta';
     $('#crear-ok').lastChild.textContent = d ? 'Guardar cambios' : 'Crear ruta';
-    $('#crear-nombre').value = d ? d.nombre : ''; $('#crear-pais').value = d ? d.pais : ''; $('#crear-buscar').value = '';
+    $('#crear-nombre').value = d ? d.nombre : ''; $('#crear-buscar').value = d ? d.pais : '';
     $('#crear-res').innerHTML = '';
-    $('#crear-donde span').textContent = d ? d.destino : 'Elegid el destino en la lista';
+    $('#crear-donde').hidden = !d; $('#crear-donde span').textContent = d ? d.destino : '';
     f.scrollIntoView({ block: 'center', behavior: reducido ? 'auto' : 'smooth' });
     $('#crear-nombre').focus({ preventScroll: true });
   }
@@ -3899,17 +3898,17 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     var x = crear.res[i];
     if (!x) return;
     crear.sel = { destino: x.destino, centro: x.centro, zoom: x.zoom, cc: x.cc, paisRef: x.pais };
-    $('#crear-donde span').textContent = x.destino + (x.detalle ? ', ' + x.detalle : '');
-    if (x.pais) $('#crear-pais').value = x.pais;
+    $('#crear-donde').hidden = false; $('#crear-donde span').textContent = x.destino + (x.detalle ? ', ' + x.detalle : '');
+    $('#crear-buscar').value = x.pais || x.destino;
     if (!$('#crear-nombre').value.trim()) $('#crear-nombre').value = ('Ruta por ' + x.destino).slice(0, 40);
     $('#crear-res').innerHTML = '';
   }
   function guardarRuta() {
-    var nombre = $('#crear-nombre').value.trim().slice(0, 40), pais = $('#crear-pais').value.trim().slice(0, 30);
+    var nombre = $('#crear-nombre').value.trim().slice(0, 40), pais = $('#crear-buscar').value.trim().slice(0, 30);
     var conocido = Object.keys(BANDERITA).filter(function (k) { return k.toLowerCase() === pais.toLowerCase(); })[0];
     if (conocido) pais = conocido;
     if (!nombre || !pais) return;
-    if (!crear.sel) { $('#crear-res').innerHTML = '<p class="busca-vacio">Buscad el destino y elegidlo en la lista.</p>'; return; }
+    if (!crear.sel) { $('#crear-res').innerHTML = '<p class="busca-vacio">Pulsad la lupa y elegid el destino de la lista.</p>'; return; }
     var d = { id: crear.id || 'u-' + Date.now().toString(36), nombre: nombre, pais: pais, destino: crear.sel.destino, centro: crear.sel.centro, zoom: crear.sel.zoom, cc: pais === crear.sel.paisRef ? crear.sel.cc || '' : '' };
     var i = PROPIAS.map(function (x) { return x.id; }).indexOf(d.id);
     if (i < 0) PROPIAS.push(d); else PROPIAS[i] = d;
