@@ -111,6 +111,10 @@ button, input { font: inherit; }
 .pill.peligro { border-color: #b0646f; color: #e7a9b1; }
 .pill.grande { min-height: 52px; font-size: 16px; }
 .pill:disabled { opacity: .45; cursor: default; }
+.pill[hidden] { display: none; }
+.crear { display: grid; gap: 12px; }
+.crear h3 { margin: 0; font-size: 18px; color: var(--titulo); }
+.crear .pill.grande { justify-self: start; }
 .pill:active, .redondo:active { transform: scale(.96); filter: brightness(1.25); }
 .pill.abriendo { background: var(--acento); border-color: var(--acento); color: #fff; pointer-events: none; }
 .pill.abriendo svg { display: none; }
@@ -565,6 +569,21 @@ span.insignia { cursor: default; }
     <h2 class="punto">Mis rutas</h2>
     <div class="filtro-pais" id="filtro-pais" role="group" aria-label="Filtrar por país"></div>
     <div class="tarjetas" id="tarjetas"></div>
+    <div class="crear" id="crear">
+      <button type="button" class="pill grande" id="b-crear" data-a="crear-abrir" aria-expanded="false" aria-controls="form-crear"><svg class="i" aria-hidden="true"><use href="#i-mas"/></svg>Crear mi ruta</button>
+      <form class="equipo" id="form-crear" hidden>
+        <h3 id="crear-t">Nueva ruta</h3>
+        <label class="jug">Nombre de la ruta<input id="crear-nombre" type="text" maxlength="40" required placeholder="Por ejemplo: Fin de semana en Lisboa"></label>
+        <div class="busca" role="search"><label class="jug" for="crear-buscar">País o destino</label>
+          <div class="busca-fila"><input id="crear-buscar" type="search" enterkeyhint="search" autocomplete="off" maxlength="60" placeholder="Portugal, Lisboa, Japón…">
+            <button type="button" class="pill activa" data-a="crear-buscar" aria-label="Buscar destino"><svg class="i" aria-hidden="true"><use href="#i-lupa"/></svg></button></div>
+          <div class="busca-res" id="crear-res" aria-live="polite"></div></div>
+        <p class="nota" id="crear-donde"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span>Elegid el destino en la lista</span></p>
+        <label class="jug">País (podéis cambiarlo)<input id="crear-pais" type="text" maxlength="30" required placeholder="País"></label>
+        <div class="acciones"><button type="submit" class="pill activa grande" id="crear-ok"><svg class="i" aria-hidden="true"><use href="#i-bandera"/></svg>Crear ruta</button>
+          <button type="button" class="pill grande" data-a="crear-cancelar">Cancelar</button></div>
+      </form>
+    </div>
     <p class="nota creditos">Autor: Juan Felipe Olivar Londoño · Cada viaje es una ruta: la app os propone la que toca según la fecha.</p>
   </div>
 </section>
@@ -2600,6 +2619,22 @@ RUTAS.tirano = TIRANO;
     'tipo-tren': marco(tren()), 'tipo-bus': marco(bus()), 'tipo-avion': marco(avion()), 'tipo-comida': marco(comida()), 'tipo-alojamiento': marco(alojamiento(), C.noche), 'u-portada': marco(portada())
   });
 })();
+/* ====== Rutas propias: las crea cada persona y se guardan solo en su móvil ====== */
+var PROPIAS = (function () {
+  try { var v = JSON.parse(localStorage.getItem('miruta:propias')); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+})();
+PROPIAS.forEach(function (d) {
+  RUTAS[d.id] = {
+    id: d.id, propia: true, portada: 'u-portada', titulo: d.nombre, juego: d.nombre, ciudad: d.destino, pais: d.pais, fecha: null, fechaTexto: 'Cuando queráis',
+    inicio: '10:00', fin: '20:00', finExpres: '20:00', nota: 'Añadid las paradas que queráis con el botón de abajo', centro: d.centro, zoom: d.zoom,
+    epilogo: { hora: '20:00', titulo: 'Fin de la ruta', ilu: 'u-portada', ahora: '¡Ruta terminada!', texto: 'Habéis completado vuestra ruta por ' + d.destino + '. Mirad los trofeos y el álbum de fotos.' },
+    rangos: [[0, 'Turistas'], [60, 'Paseantes'], [120, 'Exploradores'], [200, 'Viajeros expertos'], [300, 'Leyendas de ' + d.destino]],
+    consejos: ['Es una ruta vuestra: añadid, quitad y cambiad de hora las paradas cuando queráis.', 'Los trofeos y las fotos se guardan solo en este móvil.'],
+    paradas: [], comidas: []
+  };
+  CATALOGO.push({ id: d.id, lista: true, propia: true, pais: [d.pais], nombre: d.nombre, lugares: [d.destino], desde: '', hasta: '', fechas: 'Cuando queráis · vuestra ruta', ilu: 'u-portada',
+    texto: 'Ruta propia por ' + d.destino + '. Añadid las paradas que queráis y jugad.' });
+});
 var RUTA = (function () {
   var a = null;
   try { a = localStorage.getItem('miruta:activa'); } catch (e) { /* sin almacenamiento */ }
@@ -2704,7 +2739,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   function ahora() {
     var d = new Date(), hoy = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
     var m = d.getHours() * 60 + d.getMinutes(), hora = pad(d.getHours()) + ':' + pad(d.getMinutes());
-    if (!NIVELES.length) return { hora: hora, t: 'No quedan paradas: recuperadlas en el Resumen', id: null };
+    if (!NIVELES.length) return { hora: hora, t: RUTA.propia ? 'Añadid vuestra primera parada desde el Resumen' : 'No quedan paradas: recuperadlas en el Resumen', id: null };
     var ini = minutos(NIVELES[0].hora), fin = minutos(RUTA.epilogo.hora);
     if (RUTA.fecha && hoy < RUTA.fecha) return { hora: hora, t: 'La ruta es el ' + RUTA.fechaTexto.toLowerCase() + ' a las ' + NIVELES[0].hora, id: null };
     if (RUTA.fecha && hoy > RUTA.fecha) return { hora: hora, t: 'Ruta terminada. ¡Qué gran día!', id: null };
@@ -3092,6 +3127,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   }
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter' && ev.target.id === 'nueva-buscar') { ev.preventDefault(); buscarSitio(ev.target.value); }
+    if (ev.key === 'Enter' && ev.target.id === 'crear-buscar') { ev.preventDefault(); buscarDestino(ev.target.value); }
   });
   document.addEventListener('focusin', function (ev) {
     if (ev.target.id === 'nueva-buscar' && !ev.target.value.trim()) mostrarHistorial();
@@ -3125,7 +3161,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   }
 
   function selectorModo() {
-    return '<div class="modos" role="group" aria-label="Elegir ruta">' + Object.keys(MODOS).map(function (k) {
+    return '<div class="modos" role="group" aria-label="Elegir ruta">' + Object.keys(MODOS).filter(function (k) { return !RUTA.propia || k === 'completa'; }).map(function (k) {
       var n = RUTA.paradas.filter(function (p) { return k === 'completa' || (JUEGO[p.id] || {}).expres; }).length;
       return '<button type="button" class="modo" data-modo="' + k + '" aria-pressed="' + (J.modo === k) + '"><strong>' + MODOS[k].nombre + '</strong><span>' + MODOS[k].horas + ' · ' + n + ' paradas</span>' +
         '<small>' + (k === 'expres' ? 'Solo las paradas imprescindibles y la comida' : 'El itinerario entero') + '</small></button>';
@@ -3147,6 +3183,12 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (!hoja.open) { if (hoja.showModal) hoja.showModal(); else hoja.setAttribute('open', ''); }
     hoja.scrollTop = abierta ? sc : 0;
     return true;
+  }
+  function abrirNueva() {
+    quitarMarcaNueva();
+    var c = mapa ? mapa.getCenter() : L.latLng(RUTA.centro);
+    st.nueva = [+c.lat.toFixed(5), +c.lng.toFixed(5)]; st.nuevaDonde = 'Centro del mapa (o buscad un sitio)';
+    abrir('nueva');
   }
   function abrir(clave) {
     if (location.hash === '#' + clave) { pintarHoja(clave); return; }
@@ -3250,7 +3292,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (!window.L) { $('#mapa').innerHTML = '<p class="sin-mapa">No se ha podido cargar el mapa. Los niveles siguen abajo.</p>'; return; }
     tamMapa();
     /* El mapa puede girar: los gestos los lleva Mi Ruta (arrastrar, pellizcar y girar con dos dedos) */
-    mapa = L.map('mapa', { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, zoomSnap: 0, zoomDelta: 0.5, maxZoom: 21, tapTolerance: 15 }).setView(RUTA.centro, 15);
+    mapa = L.map('mapa', { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, zoomSnap: 0, zoomDelta: 0.5, maxZoom: 21, tapTolerance: 15 }).setView(RUTA.centro, RUTA.zoom || 15);
     mapa.mouseEventToContainerPoint = function (e) {
       var r = $('.mapa-zona').getBoundingClientRect(), a = -ROT * Math.PI / 180;
       var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
@@ -3447,7 +3489,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     var libre = r.height - arriba - abajo, minimo = r.height * 0.45;
     if (libre < minimo && arriba + abajo > 0) { var f = (r.height - minimo) / (arriba + abajo); arriba *= f; abajo *= f; } /* pantallas bajas: se deja al menos media vista para la ruta */
     var px = Math.max(44, bx + 44);
-    if (pts.length) mapa.fitBounds(pts, { paddingTopLeft: [px, Math.max(30, by + arriba + 24)], paddingBottomRight: [px, Math.max(30, by + abajo + 24)] });
+    if (pts.length) mapa.fitBounds(pts, { maxZoom: 17, paddingTopLeft: [px, Math.max(30, by + arriba + 24)], paddingBottomRight: [px, Math.max(30, by + abajo + 24)] });
   }
 
   /* ---------- Nosotros: el punto que lleva la bandera ---------- */
@@ -3733,7 +3775,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (h < r.desde) { var n = diasHasta(r.desde); return { k: 'pronto', t: n === 1 ? 'Mañana' : 'Faltan ' + n + ' días' }; }
     return { k: 'pasada', t: 'Terminada' };
   }
-  var filtroPais = '', confirmarPartida = null;
+  var filtroPais = '', confirmarPartida = null, confirmarBorrar = null;
   function empezada(id) {
     if (id === RUTA.id) return !!J.empezado;
     try { var v = JSON.parse(localStorage.getItem('miruta:' + id + ':juego2') || 'null'); return !!(v && v.empezado); } catch (e) { return false; }
@@ -3775,12 +3817,93 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
           (empezada(r.id) ? '<button type="button" class="pill" data-a="entrar" data-abrir="logros" data-id="' + r.id + '">' + ico('trofeo') + 'Ver resumen</button>' +
             '<button type="button" class="pill peligro" data-a="reiniciar-partida" data-id="' + r.id + '">' + ico('reiniciar') + (confirmarPartida === r.id ? 'Pulsa otra vez para empezar de cero' : 'Reiniciar partida') + '</button>' : '')
         : '<button type="button" class="pill grande" disabled>' + ico('reloj-arena') + 'Próximamente</button>';
+      if (r.propia) boton += '<button type="button" class="pill" data-a="editar-ruta" data-id="' + r.id + '">' + ico('pin') + 'Editar</button>' +
+        '<button type="button" class="pill peligro" data-a="borrar-ruta" data-id="' + r.id + '">' + ico('cerrar') + (confirmarBorrar === r.id ? 'Pulsa otra vez para borrarla' : 'Borrar ruta') + '</button>';
       return '<article class="tarjeta' + (es ? ' toca' : '') + (r.lista ? '' : ' pronto') + '">' +
         '<div class="tarjeta-ilu">' + ILU[r.ilu] + '<span class="chip">' + e.t + '</span>' + (es ? '<span class="chip toca-t">' + (e.k === 'hoy' ? 'Toca ahora' : 'La siguiente') + '</span>' : '') + '</div>' +
         '<div class="tarjeta-c"><h3>' + esc(r.nombre) + '</h3><p class="fecha">' + esc(r.fechas) + '</p>' +
         '<p class="lugares">' + r.lugares.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + '</p>' +
         '<p>' + esc(r.texto) + '</p><div class="acciones">' + boton + '</div></div></article>';
     }).join('');
+  }
+
+  /* ---------- Crear y editar rutas propias ---------- */
+  var crear = { id: null, sel: null, res: [] };
+  function guardarPropias() { try { localStorage.setItem('miruta:propias', JSON.stringify(PROPIAS)); } catch (e) { /* sin almacenamiento */ } }
+  function formCrear(ver, id) {
+    var f = $('#form-crear'), d = id ? PROPIAS.filter(function (x) { return x.id === id; })[0] : null;
+    crear.id = d ? d.id : null; crear.sel = d ? { destino: d.destino, centro: d.centro, zoom: d.zoom } : null; crear.res = [];
+    f.hidden = !ver; $('#b-crear').setAttribute('aria-expanded', String(ver)); $('#b-crear').hidden = ver;
+    if (!ver) return;
+    $('#crear-t').textContent = d ? 'Editar la ruta' : 'Nueva ruta';
+    $('#crear-ok').lastChild.textContent = d ? 'Guardar cambios' : 'Crear ruta';
+    $('#crear-nombre').value = d ? d.nombre : ''; $('#crear-pais').value = d ? d.pais : ''; $('#crear-buscar').value = '';
+    $('#crear-res').innerHTML = '';
+    $('#crear-donde span').textContent = d ? d.destino : 'Elegid el destino en la lista';
+    f.scrollIntoView({ block: 'center', behavior: reducido ? 'auto' : 'smooth' });
+    $('#crear-nombre').focus({ preventScroll: true });
+  }
+  function zoomDe(caja) {
+    var s = +caja[0], n = +caja[1], o = +caja[2], e = +caja[3];
+    var span = Math.max(n - s, (e - o) * Math.cos(((n + s) / 2) * Math.PI / 180), 0.002);
+    return Math.max(3, Math.min(16, Math.floor(Math.log(548 / span) / Math.LN2)));
+  }
+  function buscarDestino(q) {
+    q = (q || '').trim();
+    var res = $('#crear-res');
+    if (q.length < 2) { res.innerHTML = ''; return; }
+    res.innerHTML = '<p class="busca-vacio">Buscando…</p>';
+    var ctrl = window.AbortController ? new AbortController() : null, limite = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&accept-language=es&q=' + encodeURIComponent(q), ctrl ? { signal: ctrl.signal } : {})
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (js) {
+        clearTimeout(limite);
+        crear.res = (js || []).map(function (r) {
+          var partes = String(r.display_name || '').split(', ');
+          return { destino: r.name || partes[0] || q, detalle: partes.slice(1, 3).join(', '), pais: (r.address || {}).country || partes[partes.length - 1] || '',
+            centro: [+(+r.lat).toFixed(5), +(+r.lon).toFixed(5)], zoom: r.boundingbox ? zoomDe(r.boundingbox) : 12 };
+        }).filter(function (x) { return isFinite(x.centro[0]) && isFinite(x.centro[1]); });
+        res.innerHTML = crear.res.length ? crear.res.map(function (x, i) {
+          return '<button type="button" class="busca-item" data-a="crear-elegir" data-i="' + i + '">' + ico('pin') + '<span><strong>' + esc(x.destino) + '</strong><small>' + esc(x.detalle) + '</small></span></button>';
+        }).join('') : '<p class="busca-vacio">Sin resultados. Probad con otro nombre.</p>';
+      }).catch(function () { clearTimeout(limite); res.innerHTML = '<p class="busca-vacio">No se ha podido buscar. Comprobad la conexión.</p>'; });
+  }
+  function elegirDestino(i) {
+    var x = crear.res[i];
+    if (!x) return;
+    crear.sel = { destino: x.destino, centro: x.centro, zoom: x.zoom };
+    $('#crear-donde span').textContent = x.destino + (x.detalle ? ', ' + x.detalle : '');
+    if (x.pais) $('#crear-pais').value = x.pais;
+    if (!$('#crear-nombre').value.trim()) $('#crear-nombre').value = ('Ruta por ' + x.destino).slice(0, 40);
+    $('#crear-res').innerHTML = '';
+  }
+  function guardarRuta() {
+    var nombre = $('#crear-nombre').value.trim().slice(0, 40), pais = $('#crear-pais').value.trim().slice(0, 30);
+    var conocido = Object.keys(BANDERITA).filter(function (k) { return k.toLowerCase() === pais.toLowerCase(); })[0];
+    if (conocido) pais = conocido;
+    if (!nombre || !pais) return;
+    if (!crear.sel) { $('#crear-res').innerHTML = '<p class="busca-vacio">Buscad el destino y elegidlo en la lista.</p>'; return; }
+    var d = { id: crear.id || 'u-' + Date.now().toString(36), nombre: nombre, pais: pais, destino: crear.sel.destino, centro: crear.sel.centro, zoom: crear.sel.zoom };
+    var i = PROPIAS.map(function (x) { return x.id; }).indexOf(d.id);
+    if (i < 0) PROPIAS.push(d); else PROPIAS[i] = d;
+    guardarPropias();
+    try {
+      if (!crear.id) { localStorage.setItem('miruta:activa', d.id); sessionStorage.setItem('miruta:entrar', '1'); }
+    } catch (e) { /* sin almacenamiento */ }
+    location.reload();
+  }
+  function borrarRuta(id) {
+    var ids = [];
+    try { ids = ((JSON.parse(localStorage.getItem('miruta:' + id + ':juego2')) || {}).extra || []).map(function (p) { return p.id; }); } catch (e) { /* sin datos */ }
+    ['juego2', 'comida', 'hotel'].forEach(function (k) { try { localStorage.removeItem('miruta:' + id + ':' + k); } catch (e) { /* sin almacenamiento */ } });
+    PROPIAS = PROPIAS.filter(function (x) { return x.id !== id; }); guardarPropias();
+    try { if (localStorage.getItem('miruta:activa') === id) localStorage.removeItem('miruta:activa'); } catch (e) { /* sin almacenamiento */ }
+    var fin = function () { location.reload(); };
+    try {
+      if (!db || !ids.length) { fin(); return; }
+      var tx = db.transaction('fotos', 'readwrite'), os = tx.objectStore('fotos');
+      ids.forEach(function (pid) { os.delete(pid); });
+      tx.oncomplete = fin; tx.onerror = fin;
+    } catch (e) { fin(); }
   }
   function mostrarRutas(ver) {
     if (ver) tarjetas();
@@ -3793,7 +3916,8 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       $('#portada-modos').innerHTML = selectorModo();
       var d = new Date(), hoy = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
       var cuando = !RUTA.fecha ? 'por ' + RUTA.ciudad : hoy === RUTA.fecha ? 'de hoy' : (hoy < RUTA.fecha ? 'del ' + RUTA.fechaTexto.toLowerCase() : 'del ' + RUTA.fechaTexto.toLowerCase() + ', para recordarlo');
-      $('#portada-sub').textContent = 'Vuestro itinerario ' + cuando + ' convertido en juego. Elegid la ruta completa o la exprés. ' + RUTA.nota + '.';
+      if (RUTA.propia) $('#portada-sub').textContent = 'Vuestra ruta por ' + RUTA.ciudad + ', convertida en juego. ' + RUTA.nota + '.';
+      else $('#portada-sub').textContent = 'Vuestro itinerario ' + cuando + ' convertido en juego. Elegid la ruta completa o la exprés. ' + RUTA.nota + '.';
     }
   }
 
@@ -3842,12 +3966,15 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
         premio(0, lista.length + ' banderas recuperadas', true); break;
       }
       case 'copia': hacerCopia(); break;
-      case 'anadir': {
-        quitarMarcaNueva();
-        var c = mapa ? mapa.getCenter() : L.latLng(RUTA.centro);
-        st.nueva = [+c.lat.toFixed(5), +c.lng.toFixed(5)]; st.nuevaDonde = 'Centro del mapa (o buscad un sitio)';
-        abrir('nueva'); break;
-      }
+      case 'anadir': abrirNueva(); break;
+      case 'crear-abrir': formCrear(true, null); break;
+      case 'crear-cancelar': formCrear(false); break;
+      case 'crear-buscar': buscarDestino($('#crear-buscar').value); break;
+      case 'crear-elegir': elegirDestino(+d.i); break;
+      case 'editar-ruta': formCrear(true, id); break;
+      case 'borrar-ruta':
+        if (confirmarBorrar !== id) { confirmarBorrar = id; tarjetas(); break; }
+        borrarRuta(id); break;
       case 'buscar-sitio': buscarSitio($('#nueva-buscar').value); break;
       case 'elegir-sitio': elegirSitio(+d.sitio); break;
       case 'borrar-historial': guardarHistorial(null); pintarSitios([], ''); break;
@@ -3901,6 +4028,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (ev.target.name === 'nueva-lugar') $('#nueva-medios').hidden = ev.target.value !== 'transporte';
   });
   document.addEventListener('submit', function (ev) {
+    if (ev.target.id === 'form-crear') { ev.preventDefault(); guardarRuta(); return; }
     if (ev.target.id !== 'form-nueva') return;
     ev.preventDefault();
     var nombre = $('#nueva-nombre').value.trim().slice(0, 40), hora = $('#nueva-hora').value, reto = $('#nueva-reto').value.trim().slice(0, 80);
@@ -3924,6 +4052,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     ev.preventDefault();
     J.empezado = true; guardarJ(); portada(false); hud();
     aviso('¡Que empiece la aventura!');
+    if (RUTA.propia && !NIVELES.length) abrirNueva(); /* una ruta propia empieza vacía: se abre directo «Nueva parada» */
   });
   $('#b-logo').addEventListener('click', function () { mostrarRutas(true); });
   $('#m-logo').addEventListener('click', function () { if (gps.id !== null) { gps.seguir = false; botones(); } encuadrar(); });

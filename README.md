@@ -49,6 +49,8 @@ Ninguna ruta tiene fecha fija: el horario se aplica al día en que se haga. El i
 - **Pantalla completa.** El botón «Ampliar» muestra el mapa a pantalla completa, respetando las zonas seguras del iPhone.
 - **Plan editable.** Al cambiar una hora se ajustan las siguientes. Se pueden quitar paradas y recuperar la ruta original.
 - **Nuevas paradas.** Manteniendo pulsado el mapa (o con el botón derecho del ratón) aparece «Añadir parada». Un toque normal no añade nada, así que el mapa se puede mover y tocar con libertad. El formulario incluye un buscador de sitios (OpenStreetMap / Nominatim) con historial de búsquedas recientes: al elegir un resultado se rellenan el nombre y la ubicación. Después se indican la hora, el tipo de reto (foto, juego o buscar) y la importancia.
+- **Tipos de lugar.** Al añadir una parada se elige el tipo (patrimonio, museo, paisaje, actividad, paseo, comida, alojamiento o transporte en tren, autobús o avión) y cada uno tiene su dibujo.
+- **Rutas propias.** El botón «Crear mi ruta» pide un nombre y un país o destino (se busca con Nominatim y el país se puede cambiar). La ruta empieza vacía y se rellena con «Nueva parada». Se puede editar o borrar, y se guarda solo en el móvil de quien la crea.
 - **Recompensas.** Puntos de experiencia, rangos, insignias y un álbum de fotos. Al tocar una foto del álbum (o la de una parada) se amplía a pantalla completa; otro toque la cierra.
 - **Reinicio.** Cada ruta empezada se puede reiniciar desde el inicio, con doble confirmación.
 - **Copia de seguridad.** Un único archivo con el progreso y las fotos de todas las rutas. Se puede restaurar en otro dispositivo.
