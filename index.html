@@ -3846,9 +3846,9 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   /* al abrir se empieza en Mis rutas: no se reabre una ventana antigua */
   if (/^#(nivel-|logros|resumen|nueva)/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
   if (entrarYa && J.empezado && (abrirAlEntrar === 'resumen' || abrirAlEntrar === 'logros')) {
-    /* hasta que la página termina de cargar, cambiar el hash no añade entrada al historial y Atrás saldría de la app */
-    var abrirTras = function () { setTimeout(function () { abrir(abrirAlEntrar); }, 0); };
-    if (document.readyState === 'complete') abrirTras(); else window.addEventListener('load', abrirTras);
+    /* pushState añade la entrada al historial aunque la página aún cargue (con location.hash no) */
+    history.pushState(null, '', '#' + abrirAlEntrar);
+    rutaHash();
   }
 })();
 
