@@ -115,6 +115,7 @@ button, input { font: inherit; }
 .crear { display: grid; gap: 12px; }
 .crear h3 { margin: 0; font-size: 18px; color: var(--titulo); }
 .crear .pill.grande { justify-self: start; }
+.redondo.mas { border-color: var(--dorado); color: var(--dorado); }
 .pill:active, .redondo:active { transform: scale(.96); filter: brightness(1.25); }
 .pill.abriendo { background: var(--acento); border-color: var(--acento); color: #fff; pointer-events: none; }
 .pill.abriendo svg { display: none; }
@@ -318,6 +319,13 @@ span.insignia { cursor: default; }
 .tarjeta.toca { border-color: var(--bandera); box-shadow: 0 0 0 1px var(--bandera); }
 .tarjeta.pronto .tarjeta-ilu { opacity: .7; }
 .tarjeta-ilu { position: relative; height: 150px; }
+.tarjeta-ilu .portada-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.img-cambiar { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; background: rgba(11, 23, 34, .78); z-index: 1; }
+.img-panel { display: grid; gap: 10px; padding: 12px 16px 0; }
+.img-ops { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+.img-op { position: relative; flex: none; width: 92px; height: 52px; padding: 0; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--head); cursor: pointer; scroll-snap-align: start; }
+.img-op.sel { border-color: var(--dorado); }
+.img-op svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .tarjeta-ilu svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .toca-t { left: auto; right: 8px; background: var(--bandera); color: var(--head); border-color: var(--bandera); font-weight: 500; }
 .tarjeta-c { display: grid; gap: 8px; padding: 14px 16px 16px; }
@@ -571,7 +579,6 @@ span.insignia { cursor: default; }
     <div class="filtro-pais" id="filtro-pais" role="group" aria-label="Filtrar por país"></div>
     <div class="tarjetas" id="tarjetas"></div>
     <div class="crear" id="crear">
-      <button type="button" class="pill grande" id="b-crear" data-a="crear-abrir" aria-expanded="false" aria-controls="form-crear"><svg class="i" aria-hidden="true"><use href="#i-mas"/></svg>Crear mi ruta</button>
       <form class="equipo" id="form-crear" hidden>
         <h3 id="crear-t">Nueva ruta</h3>
         <label class="jug">Nombre de la ruta<input id="crear-nombre" type="text" maxlength="40" required placeholder="Por ejemplo: Fin de semana en Lisboa"></label>
@@ -2803,15 +2810,15 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (!db) return;
     try { db.transaction('fotos', 'readwrite').objectStore('fotos').put(data, id); } catch (e) { /* solo en memoria */ }
   }
-  function reducirFoto(file, listo) {
+  function reducirFoto(file, listo, lado, calidad) {
     var lector = new FileReader();
     lector.onload = function () {
       var img = new Image();
       img.onload = function () {
-        var s = Math.min(1, 1000 / Math.max(img.width, img.height));
+        var s = Math.min(1, (lado || 1000) / Math.max(img.width, img.height));
         var c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        listo(c.toDataURL('image/jpeg', 0.82));
+        listo(c.toDataURL('image/jpeg', calidad || 0.82));
       };
       img.onerror = function () { listo(null); };
       img.src = lector.result;
@@ -3777,7 +3784,24 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (h < r.desde) { var n = diasHasta(r.desde); return { k: 'pronto', t: n === 1 ? 'Mañana' : 'Faltan ' + n + ' días' }; }
     return { k: 'pasada', t: 'Terminada' };
   }
-  var filtroPais = '', confirmarPartida = null, confirmarBorrar = null;
+  var filtroPais = '', confirmarPartida = null, confirmarBorrar = null, editarImg = null;
+  /* Imagen de cada ruta en la lista: un dibujo de la app o una foto propia (solo en este móvil) */
+  var PORTADAS = (function () { try { var v = JSON.parse(localStorage.getItem('miruta:portadas')); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })();
+  function guardarPortadas() { try { localStorage.setItem('miruta:portadas', JSON.stringify(PORTADAS)); } catch (e) { aviso('No hay espacio para guardar la imagen'); } }
+  function iluRuta(r) {
+    var c = PORTADAS[r.id];
+    if (c && c.foto) return '<img class="portada-foto" src="' + c.foto + '" alt="">';
+    return ILU[c && c.ilu && ILU[c.ilu] ? c.ilu : r.ilu];
+  }
+  var OPCIONES_IMG = ['tipo-monumento', 'tipo-museo', 'tipo-paisaje', 'tipo-actividad', 'tipo-paseo', 'tipo-tren', 'tipo-bus', 'tipo-avion', 'tipo-comida', 'tipo-alojamiento', 'u-portada'];
+  function panelImagen(r) {
+    var c = PORTADAS[r.id] || {};
+    return '<div class="img-panel" role="group" aria-label="Imagen de ' + esc(r.nombre) + '"><div class="img-ops">' +
+      '<button type="button" class="img-op' + (!c.foto && !c.ilu ? ' sel' : '') + '" data-a="img-ilu" data-id="' + r.id + '" data-k="" aria-label="Imagen original">' + ILU[r.ilu] + '</button>' +
+      OPCIONES_IMG.map(function (k) { return '<button type="button" class="img-op' + (c.ilu === k ? ' sel' : '') + '" data-a="img-ilu" data-id="' + r.id + '" data-k="' + k + '" aria-label="Dibujo ' + k.replace(/^(tipo|u)-/, '') + '">' + ILU[k] + '</button>'; }).join('') +
+      '</div><div class="acciones"><label class="pill">' + ico('camara') + 'Elegir una foto<input type="file" accept="image/*" data-portada-foto="' + r.id + '" hidden></label>' +
+      '<button type="button" class="pill activa" data-a="img-cerrar">Listo</button></div></div>';
+  }
   function empezada(id) {
     if (id === RUTA.id) return !!J.empezado;
     try { var v = JSON.parse(localStorage.getItem('miruta:' + id + ':juego2') || 'null'); return !!(v && v.empezado); } catch (e) { return false; }
@@ -3836,7 +3860,8 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (filtroPais && paises.indexOf(filtroPais) < 0) filtroPais = '';
     $('#filtro-pais').innerHTML = '<span class="filtro-t">País</span>' + [''].concat(paises).map(function (p) {
       return '<button type="button" class="pill' + (filtroPais === p ? ' activa' : '') + '" data-pais="' + esc(p) + '" aria-pressed="' + (filtroPais === p) + '">' + (p ? banderita(p) + esc(p) : ico('ruta') + 'Todos') + '</button>';
-    }).join('');
+    }).join('') +
+      '<button type="button" class="redondo mas" id="b-crear" data-a="crear-abrir" aria-label="Crear mi ruta" aria-expanded="' + !$('#form-crear').hidden + '" aria-controls="form-crear">' + ico('mas') + '</button>';
     $('#tarjetas').innerHTML = CATALOGO.filter(function (r) { return !filtroPais || (r.pais || []).indexOf(filtroPais) >= 0; }).map(function (r) {
       var e = estadoRuta(r), es = toca && toca.id === r.id;
       var boton = r.lista
@@ -3847,7 +3872,8 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       if (r.propia) boton += '<button type="button" class="pill" data-a="editar-ruta" data-id="' + r.id + '">' + ico('pin') + 'Editar</button>' +
         '<button type="button" class="pill peligro" data-a="borrar-ruta" data-id="' + r.id + '">' + ico('cerrar') + (confirmarBorrar === r.id ? 'Pulsa otra vez para borrarla' : 'Borrar ruta') + '</button>';
       return '<article class="tarjeta' + (es ? ' toca' : '') + (r.lista ? '' : ' pronto') + '">' +
-        '<div class="tarjeta-ilu">' + ILU[r.ilu] + '<span class="chip">' + e.t + '</span>' + (es ? '<span class="chip toca-t">' + (e.k === 'hoy' ? 'Toca ahora' : 'La siguiente') + '</span>' : '') + '</div>' +
+        '<div class="tarjeta-ilu">' + iluRuta(r) + '<button type="button" class="redondo img-cambiar" data-a="img-abrir" data-id="' + r.id + '" aria-label="Cambiar la imagen de ' + esc(r.nombre) + '" aria-expanded="' + (editarImg === r.id) + '">' + ico('camara') + '</button><span class="chip">' + e.t + '</span>' + (es ? '<span class="chip toca-t">' + (e.k === 'hoy' ? 'Toca ahora' : 'La siguiente') + '</span>' : '') + '</div>' +
+        (editarImg === r.id ? panelImagen(r) : '') +
         '<div class="tarjeta-c"><h3>' + esc(r.nombre) + '</h3><p class="fecha">' + esc(r.fechas) + '</p>' +
         '<p class="lugares">' + r.lugares.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + '</p>' +
         '<p>' + esc(r.texto) + '</p><div class="acciones">' + boton + '</div></div></article>';
@@ -3860,7 +3886,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   function formCrear(ver, id) {
     var f = $('#form-crear'), d = id ? PROPIAS.filter(function (x) { return x.id === id; })[0] : null;
     crear.id = d ? d.id : null; crear.sel = d ? { destino: d.destino, centro: d.centro, zoom: d.zoom, cc: d.cc, paisRef: d.pais } : null; crear.res = [];
-    f.hidden = !ver; $('#b-crear').setAttribute('aria-expanded', String(ver)); $('#b-crear').hidden = ver;
+    f.hidden = !ver; $('#b-crear').setAttribute('aria-expanded', String(ver));
     if (!ver) return;
     $('#crear-t').textContent = d ? 'Editar la ruta' : 'Nueva ruta';
     $('#crear-ok').lastChild.textContent = d ? 'Guardar cambios' : 'Crear ruta';
@@ -3994,6 +4020,11 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       }
       case 'copia': hacerCopia(); break;
       case 'anadir': abrirNueva(); break;
+      case 'img-abrir': editarImg = editarImg === id ? null : id; tarjetas(); break;
+      case 'img-cerrar': editarImg = null; tarjetas(); break;
+      case 'img-ilu':
+        if (d.k) PORTADAS[id] = { ilu: d.k }; else delete PORTADAS[id];
+        guardarPortadas(); tarjetas(); break;
       case 'crear-abrir': formCrear(true, null); break;
       case 'crear-cancelar': formCrear(false); break;
       case 'crear-buscar': buscarDestino($('#crear-buscar').value); break;
@@ -4052,6 +4083,14 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     });
   });
   document.addEventListener('change', function (ev) {
+    var f = ev.target.dataset && ev.target.dataset.portadaFoto;
+    if (f && ev.target.files && ev.target.files[0]) {
+      reducirFoto(ev.target.files[0], function (data) {
+        if (!data) { aviso('No se ha podido leer la foto'); return; }
+        PORTADAS[f] = { foto: data }; guardarPortadas(); tarjetas();
+      }, 700, 0.75);
+      return;
+    }
     if (ev.target.name === 'nueva-lugar') $('#nueva-medios').hidden = ev.target.value !== 'transporte';
   });
   document.addEventListener('submit', function (ev) {
@@ -4126,7 +4165,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   });
 
   /* ---------- Inicio ---------- */
-  $('#portada-ilu').innerHTML = ILU[RUTA.portada] || ILU[(CATALOGO.filter(function (r) { return r.id === RUTA.id; })[0] || {}).ilu] || ILU.portada;
+  $('#portada-ilu').innerHTML = (PORTADAS[RUTA.id] ? iluRuta({ id: RUTA.id, ilu: RUTA.portada }) : '') || ILU[RUTA.portada] || ILU[(CATALOGO.filter(function (r) { return r.id === RUTA.id; })[0] || {}).ilu] || ILU.portada;
   document.title = 'Mi Ruta · ' + RUTA.juego;
   $('#portada-fecha').textContent = RUTA.fechaTexto + ' · ' + RUTA.ciudad;
   $('#portada-t').textContent = RUTA.juego;
