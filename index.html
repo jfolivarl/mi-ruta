@@ -395,6 +395,7 @@ span.insignia { cursor: default; }
 #nav-d { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nav-x { align-self: center; }
 .elige { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+.elige[hidden] { display: none; }
 .elige legend { width: 100%; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
 .elige .pill { position: relative; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
 .elige input { position: absolute; opacity: 0; pointer-events: none; }
@@ -476,6 +477,13 @@ span.insignia { cursor: default; }
   <symbol id="i-monumento" viewBox="0 0 24 24"><path d="M3 20h18M5 17h14M6 17V10M10 17V10M14 17V10M18 17V10M4 10h16L12 4z"/></symbol>
   <symbol id="i-comida" viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1-3 4-3 8h3"/></symbol>
   <symbol id="i-paseo" viewBox="0 0 24 24"><path d="M3 17c3-4 6-4 9 0s6 4 9 0M3 11c3-4 6-4 9 0s6 4 9 0"/></symbol>
+  <symbol id="i-museo" viewBox="0 0 24 24"><path d="M3 20h18M4 20V9l8-5 8 5v11M8 20v-7M12 20v-7M16 20v-7"/></symbol>
+  <symbol id="i-paisaje" viewBox="0 0 24 24"><path d="M3 19l6-9 4 5 3-4 5 8zM16 7.5h.01"/><circle cx="17" cy="6.5" r="1.5"/></symbol>
+  <symbol id="i-actividad" viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l3 7M9 6.5h2.5"/></symbol>
+  <symbol id="i-tren" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 20l-2 2M15 20l2 2M9 7h6"/><circle cx="9" cy="14" r=".6"/><circle cx="15" cy="14" r=".6"/></symbol>
+  <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 12h16M7 18v2M17 18v2M8 8h8"/><circle cx="8" cy="15" r=".6"/><circle cx="16" cy="15" r=".6"/></symbol>
+  <symbol id="i-avion" viewBox="0 0 24 24"><path d="M21 4l-8.5 8.5M21 4l-6 17-2.5-8.5L3.5 10z"/></symbol>
+  <symbol id="i-alojamiento" viewBox="0 0 24 24"><path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="1.8"/></symbol>
   <symbol id="i-hotel" viewBox="0 0 24 24"><path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="1.8"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M12 3l6 17-6-4-6 4z"/></symbol>
@@ -2479,6 +2487,119 @@ Object.assign(JUEGO, {
   't-salis': { insignia: 'Palazzo Salis', reto: 'Foto con la fachada del palacio o con el jardín.' }
 });
 RUTAS.tirano = TIRANO;
+/* ====== ILUSTRACIONES · Tipos de lugar (rutas propias y paradas añadidas) ====== */
+(function () {
+  var C = { cielo: '#13263a', noche: '#0b1722', suelo: '#0f1e2d', lad3: '#8C6D24', oro: '#D6AD55', tq: '#1DA0AB', tq2: '#14808A', bl: '#e8eef4', gr: '#9fb0c0', gr2: '#5a6b7c', rojo: '#c0392b', rojo2: '#93302a', verde: '#2f8a5b', verde2: '#24543f', piedra: '#e3d6b8', piedra2: '#c9b98f', monte: '#1f3a4d', agua: '#1b5f73', madera: '#8a5a3a', madera2: '#6b4429', tela: '#b0646f' };
+  var marco = function (dentro, fondo) {
+    return '<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="' + (fondo || C.cielo) + '"/>' +
+      '<g fill="' + C.oro + '" opacity=".7"><circle cx="34" cy="24" r="1.4"/><circle cx="92" cy="14" r="1"/><circle cx="268" cy="20" r="1.4"/><circle cx="296" cy="44" r="1"/><circle cx="180" cy="10" r="1"/></g>' + dentro + '</svg>';
+  };
+  var R = function (x, y, w, h, c, rx) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"' + (rx ? ' rx="' + rx + '"' : '') + ' fill="' + c + '"/>'; };
+  var O = function (x, y, r, c) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>'; };
+  var suelo = function (y, c) { return R(0, y, 320, 180 - y, c || C.suelo); };
+  var nube = function (x, y, e) { return '<g fill="' + C.bl + '" opacity=".16" transform="translate(' + x + ' ' + y + ') scale(' + (e || 1) + ')"><ellipse cx="0" cy="0" rx="26" ry="8"/><ellipse cx="16" cy="-6" rx="16" ry="8"/><ellipse cx="-14" cy="-5" rx="14" ry="7"/></g>'; };
+  var arbol = function (x, y, h) { return R(x - 2, y - h * .35, 4, h * .35, C.madera) + '<path d="M' + x + ' ' + (y - h) + 'l' + (h * .3) + ' ' + (h * .7) + 'h-' + (h * .6) + 'z" fill="' + C.verde + '"/><path d="M' + x + ' ' + (y - h * .75) + 'l' + (h * .36) + ' ' + (h * .6) + 'h-' + (h * .72) + 'z" fill="' + C.verde2 + '"/>'; };
+
+  /* Patrimonio: templo con frontón, columnas y escalinata */
+  var patrimonio = function () {
+    var c = '', i;
+    for (i = 0; i < 5; i++) c += R(86 + i * 34, 76, 14, 62, C.piedra) + R(83 + i * 34, 72, 20, 6, C.piedra2) + R(83 + i * 34, 136, 20, 5, C.piedra2);
+    return O(256, 40, 16, C.oro) + nube(70, 34) + suelo(150, C.suelo) +
+      '<path d="M70 72L160 30l90 42z" fill="' + C.piedra + '"/><path d="M92 70L160 38l68 32z" fill="' + C.piedra2 + '"/>' + R(76, 70, 168, 6, C.piedra2) + c +
+      R(76, 141, 168, 6, C.piedra) + R(68, 147, 184, 6, C.piedra2) + R(60, 153, 200, 6, C.piedra) + arbol(32, 150, 40) + arbol(290, 150, 44);
+  };
+  /* Museo: sala con cuadros, estatua y banco */
+  var museo = function () {
+    return R(0, 0, 320, 180, '#1b2f44') + R(0, 134, 320, 46, '#6b4429') + R(0, 128, 320, 8, '#8a5a3a') +
+      R(28, 30, 70, 52, C.oro) + R(34, 36, 58, 40, C.tq2) + '<path d="M34 76l16-18 12 12 10-14 20 20z" fill="' + C.verde2 + '"/>' + O(76, 50, 6, C.oro) +
+      R(120, 22, 44, 62, C.oro) + R(126, 28, 32, 50, C.rojo2) + O(142, 46, 10, C.piedra) + '<path d="M128 78q14-22 28 0z" fill="' + C.piedra + '"/>' +
+      R(182, 38, 40, 36, C.oro) + R(187, 43, 30, 26, C.verde2) + O(202, 56, 7, C.oro) +
+      R(244, 96, 26, 34, C.piedra2) + R(240, 126, 34, 8, C.piedra) + O(257, 78, 10, C.piedra) + R(250, 86, 14, 12, C.piedra) +
+      R(46, 112, 80, 8, C.madera2) + R(52, 120, 6, 14, C.madera2) + R(114, 120, 6, 14, C.madera2) + '<path d="M140 126h58" stroke="' + C.rojo + '" stroke-width="4" stroke-dasharray="3 5" opacity=".7"/>';
+  };
+  /* Paisaje: montañas, lago y pinos */
+  var paisaje = function () {
+    return O(236, 46, 18, C.oro) + nube(80, 30) + nube(210, 22, .8) +
+      '<path d="M0 118l52-62 34 36 44-52 64 78 40-30 86 40v52H0z" fill="' + C.monte + '"/><path d="M130 40l-14 20 10-3 6 8 6-9 10 4z M52 56l-10 14 8-2 5 6 5-7z" fill="' + C.bl + '"/>' +
+      R(0, 126, 320, 54, C.agua) + '<g stroke="' + C.bl + '" stroke-width="2" opacity=".35" stroke-linecap="round"><path d="M60 142h40M180 150h56M110 160h30M250 138h30"/></g>' +
+      '<path d="M0 126c40-14 70-10 110 0v6H0z" fill="' + C.verde2 + '"/><path d="M210 126c40-12 80-10 110 2v4H210z" fill="' + C.verde2 + '"/>' +
+      arbol(28, 130, 46) + arbol(48, 130, 34) + arbol(276, 130, 48) + arbol(298, 130, 36);
+  };
+  /* Actividad: bicicleta junto a un camino */
+  var actividad = function () {
+    var rueda = function (x) { return '<circle cx="' + x + '" cy="128" r="22" fill="none" stroke="' + C.bl + '" stroke-width="4"/><circle cx="' + x + '" cy="128" r="3" fill="' + C.oro + '"/>'; };
+    return O(60, 44, 16, C.oro) + nube(220, 34) + '<path d="M0 118c60-30 120-24 190-8s90 8 130-6v76H0z" fill="' + C.verde2 + '"/>' + R(0, 148, 320, 32, C.suelo) +
+      '<path d="M0 156h320" stroke="' + C.gr2 + '" stroke-width="2" stroke-dasharray="14 10"/>' + rueda(110) + rueda(206) +
+      '<path d="M110 128l34-44h40l22 44M144 84l22 44M138 84h-10M184 84l-6-14h14" fill="none" stroke="' + C.tq + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' + O(166, 128, 5, C.oro) +
+      '<path d="M120 62h18v8h-18z" fill="' + C.rojo + '"/><path d="M248 150c6-22 14-30 22-34M256 150c-2-18 2-28 6-34" stroke="' + C.verde + '" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  };
+  /* Paseo: avenida con farolas, banco y fuente */
+  var paseo = function () {
+    var f = '', i;
+    for (i = 0; i < 3; i++) f += R(30 + i * 118, 70, 4, 70, C.gr2) + O(32 + i * 118, 66, 8, C.oro);
+    return O(262, 40, 16, C.oro) + nube(90, 30) + suelo(136, '#243b4d') + R(0, 136, 320, 5, C.piedra2) + f +
+      arbol(76, 136, 58) + arbol(196, 136, 62) + arbol(300, 136, 54) +
+      R(116, 112, 60, 6, C.madera) + R(120, 118, 4, 18, C.madera2) + R(168, 118, 4, 18, C.madera2) + R(116, 100, 60, 4, C.madera) +
+      '<ellipse cx="236" cy="150" rx="38" ry="8" fill="' + C.agua + '"/><path d="M236 150V120" stroke="' + C.bl + '" stroke-width="3"/><path d="M236 118c-14 2-18 14-16 26M236 118c14 2 18 14 16 26" fill="none" stroke="' + C.bl + '" stroke-width="2.5" opacity=".7" stroke-linecap="round"/>' +
+      '<path d="M0 160h320" stroke="' + C.piedra2 + '" stroke-width="2" stroke-dasharray="20 14" opacity=".5"/>';
+  };
+  /* Tren: locomotora en el andén con marquesina */
+  var tren = function () {
+    var v = '', i;
+    for (i = 0; i < 4; i++) v += R(88 + i * 52, 78, 34, 24, C.bl, 4);
+    return O(262, 40, 16, C.oro) + nube(70, 34) + R(0, 40, 320, 10, C.gr2) + R(40, 50, 6, 90, C.gr2) + R(274, 50, 6, 90, C.gr2) + suelo(140, '#243b4d') +
+      R(70, 66, 230, 70, C.rojo, 10) + R(70, 112, 230, 6, C.rojo2) + v + R(36, 92, 48, 44, C.rojo2, 8) + R(46, 98, 28, 22, C.bl, 4) + R(60, 54, 14, 14, C.gr2) +
+      O(92, 138, 8, C.noche) + O(140, 138, 8, C.noche) + O(244, 138, 8, C.noche) + O(280, 138, 8, C.noche) +
+      R(0, 146, 320, 5, C.gr) + '<path d="M0 158h320" stroke="' + C.lad3 + '" stroke-width="4" stroke-dasharray="4 9"/>';
+  };
+  /* Autobús: autobús de línea con parada */
+  var bus = function () {
+    var v = '', i;
+    for (i = 0; i < 4; i++) v += R(58 + i * 34, 66, 26, 24, C.bl, 4);
+    return O(60, 40, 16, C.oro) + nube(220, 34) + R(0, 40, 320, 0, C.gr) + suelo(142, '#243b4d') + R(0, 142, 320, 4, C.piedra2) +
+      R(262, 60, 4, 82, C.gr) + R(246, 50, 36, 22, C.tq2, 4) + '<text x="264" y="66" text-anchor="middle" font-family="Roboto,sans-serif" font-size="14" font-weight="700" fill="#fff">BUS</text>' +
+      R(40, 52, 190, 84, C.oro, 12) + R(40, 100, 190, 8, C.lad3) + v + R(196, 66, 28, 62, C.bl, 4) + R(206, 66, 2, 62, C.gr2) +
+      O(84, 138, 14, C.noche) + O(84, 138, 6, C.gr) + O(184, 138, 14, C.noche) + O(184, 138, 6, C.gr) + R(46, 112, 8, 6, C.rojo) + R(220, 112, 8, 6, C.bl) +
+      '<path d="M0 162h320" stroke="' + C.gr2 + '" stroke-width="2" stroke-dasharray="16 12"/>';
+  };
+  /* Avión: avión sobre las nubes */
+  var avion = function () {
+    return O(250, 44, 20, C.oro) + nube(60, 120, 1.6) + nube(250, 138, 1.8) + nube(150, 150, 1.4) +
+      '<g transform="translate(160 78) rotate(-12)"><path d="M-84 0q0-14 18-14h112q36 0 44 14-8 14-44 14H-66q-18 0-18-14z" fill="' + C.bl + '"/>' +
+      '<path d="M-10 -2L-40 -52h22l44 50zM-10 2L-40 52h22l44-50z" fill="' + C.gr + '"/><path d="M-72 -10l-12-26h20l16 26z" fill="' + C.tq2 + '"/>' +
+      '<g fill="' + C.tq2 + '"><circle cx="-40" cy="-2" r="4"/><circle cx="-22" cy="-2" r="4"/><circle cx="-4" cy="-2" r="4"/><circle cx="14" cy="-2" r="4"/></g><path d="M44 -9q18 0 30 9" fill="none" stroke="' + C.tq2 + '" stroke-width="3"/></g>' +
+      '<path d="M0 94h60M20 106h40" stroke="' + C.bl + '" stroke-width="3" stroke-linecap="round" opacity=".25"/>';
+  };
+  /* Comida: mesa con plato, copa y pan */
+  var comida = function () {
+    return R(0, 0, 320, 180, '#1b2f44') + O(262, 34, 14, C.oro) + R(0, 112, 320, 68, C.madera) + R(0, 108, 320, 8, C.madera2) +
+      '<ellipse cx="160" cy="128" rx="78" ry="20" fill="' + C.bl + '"/><ellipse cx="160" cy="126" rx="58" ry="14" fill="' + C.piedra + '"/>' +
+      '<ellipse cx="148" cy="120" rx="22" ry="9" fill="' + C.rojo + '"/><ellipse cx="176" cy="124" rx="16" ry="7" fill="' + C.oro + '"/><path d="M130 118c10-8 20-8 30 0" stroke="' + C.verde + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<g fill="none" stroke="' + C.gr + '" stroke-width="3" stroke-linecap="round"><path d="M64 96v38M58 96v12a6 6 0 0 0 12 0V96"/><path d="M262 96v38M262 96c-8 6-8 22 0 26"/></g>' +
+      '<path d="M226 70h28l-4 30a10 10 0 0 1-20 0z" fill="' + C.rojo2 + '" opacity=".9"/><path d="M240 100v28M228 128h24" stroke="' + C.gr + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M96 70c-4-10 4-12 0-22M118 72c-4-10 4-12 0-22" stroke="' + C.bl + '" stroke-width="2.5" fill="none" opacity=".4" stroke-linecap="round"/>';
+  };
+  /* Alojamiento: habitación de noche con cama y ventana */
+  var alojamiento = function () {
+    return R(0, 0, 320, 180, '#1b2f44') + R(0, 140, 320, 40, C.madera2) + R(206, 30, 74, 70, C.noche) + R(206, 30, 74, 70, 'none') +
+      '<rect x="206" y="30" width="74" height="70" fill="none" stroke="' + C.piedra2 + '" stroke-width="5"/><path d="M243 30v70M206 65h74" stroke="' + C.piedra2 + '" stroke-width="3"/>' +
+      O(224, 50, 9, C.bl) + O(229, 47, 8, C.noche) + '<g fill="' + C.oro + '"><circle cx="262" cy="46" r="1.6"/><circle cx="256" cy="84" r="1.4"/><circle cx="222" cy="86" r="1.4"/></g>' +
+      R(30, 96, 150, 44, C.tela, 8) + R(30, 88, 22, 52, C.madera, 4) + R(40, 80, 56, 20, C.bl, 8) + R(60, 112, 120, 10, C.rojo2) + R(24, 138, 164, 8, C.madera2) +
+      R(196, 104, 40, 36, C.madera, 3) + R(200, 112, 32, 3, C.madera2) + R(213, 90, 4, 14, C.gr) + '<path d="M204 90h26l-6-18h-14z" fill="' + C.oro + '"/>' +
+      '<path d="M200 90h34" stroke="' + C.oro + '" stroke-width="0"/>' + '<ellipse cx="217" cy="100" rx="30" ry="8" fill="' + C.oro + '" opacity=".12"/>';
+  };
+  /* Portada de una ruta propia: camino hasta una chincheta */
+  var portada = function () {
+    return O(262, 40, 18, C.oro) + nube(70, 34) + '<path d="M0 120l60-40 54 30 56-48 70 52 80-34v100H0z" fill="' + C.monte + '"/>' + suelo(132, C.verde2) +
+      '<path d="M40 176c60-30 130-8 170-26s30-40-10-46" fill="none" stroke="' + C.piedra + '" stroke-width="5" stroke-dasharray="3 11" stroke-linecap="round"/>' +
+      arbol(40, 136, 42) + arbol(276, 142, 52) + '<ellipse cx="198" cy="104" rx="16" ry="4" fill="' + C.noche + '" opacity=".5"/>' +
+      '<path d="M198 102c-20-24-30-34-30-50a30 30 0 0 1 60 0c0 16-10 26-30 50z" fill="' + C.rojo + '"/><circle cx="198" cy="52" r="11" fill="' + C.bl + '"/>';
+  };
+  Object.assign(ILU, {
+    'tipo-monumento': marco(patrimonio()), 'tipo-museo': marco(museo()), 'tipo-paisaje': marco(paisaje()), 'tipo-actividad': marco(actividad()), 'tipo-paseo': marco(paseo()),
+    'tipo-tren': marco(tren()), 'tipo-bus': marco(bus()), 'tipo-avion': marco(avion()), 'tipo-comida': marco(comida()), 'tipo-alojamiento': marco(alojamiento(), C.noche), 'u-portada': marco(portada())
+  });
+})();
 var RUTA = (function () {
   var a = null;
   try { a = localStorage.getItem('miruta:activa'); } catch (e) { /* sin almacenamiento */ }
@@ -2501,6 +2622,13 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   var aPie = function (m) { return Math.max(1, Math.round(m / 75)); };
   var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TIPO = { monumento: 'Monumento', comida: 'Gastronomía', paseo: 'Paseo', hotel: 'Hotel' };
+  /* Tipos de lugar que se pueden elegir al añadir una parada; el transporte tiene tres medios */
+  var TIPOS_LUGAR = {
+    monumento: { nombre: 'Patrimonio' }, museo: { nombre: 'Museo' }, paisaje: { nombre: 'Paisaje' }, actividad: { nombre: 'Actividad' }, paseo: { nombre: 'Paseo' },
+    comida: { nombre: 'Comida' }, alojamiento: { nombre: 'Alojamiento' }, tren: { nombre: 'Tren' }, bus: { nombre: 'Autobús' }, avion: { nombre: 'Avión' }
+  };
+  var MEDIOS = ['tren', 'bus', 'avion'];
+  var tipoNombre = function (p) { return p.tipoL && TIPOS_LUGAR[p.tipo] ? TIPOS_LUGAR[p.tipo].nombre : TIPO[p.tipo]; };
   var NIVEL = { 3: 'Prioridad', 2: 'Recomendado', 1: 'Si da tiempo' };
   var TAM = { 3: 46, 2: 38, 1: 30 };
   var XP = { llegada: 50, reto: 30, nivel: 20 };
@@ -2656,7 +2784,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   }
 
   /* ---------- Piezas visuales ---------- */
-  var iluDe = function (p) { return ILU[p.id] || ILU.extra; };
+  var iluDe = function (p) { return ILU[p.id] || (p.tipoL && ILU['tipo-' + p.tipo]) || ILU.extra; };
   var juegoDe = function (p) { return JUEGO[p.id] || { insignia: p.nombre, reto: p.reto || 'Foto juntos en este sitio.' }; };
   function circulo(p) {
     var hecho = superado(p.id), sig = siguiente();
@@ -2730,7 +2858,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     return '<div class="hoja-hero">' + iluDe(p) + '<button type="button" class="redondo cerrar" data-cerrar="1" aria-label="Cerrar">' + ico('cerrar') + '</button>' +
         '<span class="chip">Nivel ' + p.n + ' · ' + p.hora + (p.dur ? ' · ' + p.dur : '') + '</span>' + (superado(p.id) ? '<span class="sello grande">' + ico('bandera') + '</span>' : '') + '</div>' +
       '<div class="hoja-cuerpo">' +
-        '<p class="tipo">' + ico(p.tipo) + TIPO[p.tipo] + ' · <span class="nv nv' + p.nivel + '">' + NIVEL[p.nivel] + '</span> · Insignia <strong class="dorado-t">' + esc(g.insignia || '') + '</strong></p>' +
+        '<p class="tipo">' + ico(p.tipo) + tipoNombre(p) + ' · <span class="nv nv' + p.nivel + '">' + NIVEL[p.nivel] + '</span> · Insignia <strong class="dorado-t">' + esc(g.insignia || '') + '</strong></p>' +
         '<h2 id="hoja-t">' + esc(p.nombre) + '</h2>' + (p.lugar ? '<p class="lugar">' + esc(p.lugar) + '</p>' : '') +
         '<p class="relato">' + esc(p.texto) + '</p>' + extra +
         (libre ? '<p class="nota libre">' + ico('camara') + (primero ? 'La ruta comienza con un desayuno. No hay que ir a ningún sitio: desayunad donde queráis y haced la foto. Si activáis la ubicación, la ruta os guía desde donde estéis hasta el primer punto.' : 'Aquí no hay que ir a ningún sitio concreto: hacedlo donde queráis y coronad el nivel con la foto.') + '</p>' : '') +
@@ -2884,6 +3012,13 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       '<p class="nota" id="nueva-donde">' + ico('pin') + '<span>' + esc(st.nuevaDonde || 'Punto marcado en el mapa') + '</span></p>' +
       '<label class="jug">Nombre<input id="nueva-nombre" type="text" maxlength="40" required placeholder="Por ejemplo: Café de la plaza"></label>' +
       '<label class="jug">Hora<input id="nueva-hora" type="time" required value="' + pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60) + '"></label>' +
+      '<fieldset class="elige lugares"><legend>Tipo de lugar</legend>' + ['monumento', 'museo', 'paisaje', 'actividad', 'paseo', 'comida', 'alojamiento'].concat('transporte').map(function (k) {
+        var t = k === 'transporte' ? { nombre: 'Transporte' } : TIPOS_LUGAR[k];
+        return '<label class="pill"><input type="radio" name="nueva-lugar" value="' + k + '"' + (k === 'paseo' ? ' checked' : '') + '>' + ico(k === 'transporte' ? 'tren' : k) + t.nombre + '</label>';
+      }).join('') + '</fieldset>' +
+      '<fieldset class="elige" id="nueva-medios" hidden><legend>Medio de transporte</legend>' + MEDIOS.map(function (k, i) {
+        return '<label class="pill"><input type="radio" name="nueva-medio" value="' + k + '"' + (i ? '' : ' checked') + '>' + ico(k) + TIPOS_LUGAR[k].nombre + '</label>';
+      }).join('') + '</fieldset>' +
       '<fieldset class="elige"><legend>Tipo de reto</legend>' + Object.keys(RETOS).map(function (k, i) {
         return '<label class="pill"><input type="radio" name="nueva-tipo" value="' + k + '"' + (i ? '' : ' checked') + '>' + ico(RETOS[k].icono) + RETOS[k].nombre + '</label>';
       }).join('') + '</fieldset>' +
@@ -3762,6 +3897,9 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       if ((J.m[id] || {}).reto) { refrescar(); aviso(cambio ? 'Foto cambiada' : 'Foto guardada'); } else lograr(id, 'reto');
     });
   });
+  document.addEventListener('change', function (ev) {
+    if (ev.target.name === 'nueva-lugar') $('#nueva-medios').hidden = ev.target.value !== 'transporte';
+  });
   document.addEventListener('submit', function (ev) {
     if (ev.target.id !== 'form-nueva') return;
     ev.preventDefault();
@@ -3771,7 +3909,10 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if ([1, 2, 3].indexOf(nivel) < 0) nivel = 1;
     if (!nombre || !/^\d{2}:\d{2}$/.test(hora) || !st.nueva) return;
     var id = 'extra-' + Date.now().toString(36);
-    J.extra.push({ id: id, extra: true, nombre: nombre, hora: hora, lat: st.nueva[0], lng: st.nueva[1], tipo: 'paseo', nivel: nivel, retoTipo: tipoR, dur: '', texto: 'Parada añadida por vosotros.', reto: reto || RETOS[tipoR].ejemplo + '.' });
+    var lugar = ($('[name="nueva-lugar"]:checked') || {}).value || 'paseo';
+    if (lugar === 'transporte') lugar = ($('[name="nueva-medio"]:checked') || {}).value || 'tren';
+    if (!TIPOS_LUGAR[lugar]) lugar = 'paseo';
+    J.extra.push({ id: id, extra: true, tipoL: true, nombre: nombre, hora: hora, lat: st.nueva[0], lng: st.nueva[1], tipo: lugar, nivel: nivel, retoTipo: tipoR, dur: '', texto: 'Parada añadida por vosotros.', reto: reto || RETOS[tipoR].ejemplo + '.' });
     var donde = st.nueva;
     st.nueva = null; st.nuevaDonde = null; guardarJ();
     volver(); setTimeout(function () {
