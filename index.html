@@ -308,6 +308,7 @@ span.insignia { cursor: default; }
 .rutas-logo { width: 76px; height: 76px; flex: none; }
 .rutas-cab h1 { font-size: clamp(30px, 8vw, 44px); line-height: 1.05; }
 .rutas-cab .sub { font-size: 15px; }
+.banderita-e { font-size: 16px; line-height: 1; flex: none; }
 .banderita { width: 22px; height: 15px; border-radius: 2px; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.3); }
 .filtro-pais .pill { display: inline-flex; align-items: center; gap: 7px; }
 .filtro-pais { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -2623,7 +2624,9 @@ RUTAS.tirano = TIRANO;
 var PROPIAS = (function () {
   try { var v = JSON.parse(localStorage.getItem('miruta:propias')); return Array.isArray(v) ? v : []; } catch (e) { return []; }
 })();
+var CODIGOS = {};
 PROPIAS.forEach(function (d) {
+  if (d.cc) CODIGOS[d.pais] = d.cc;
   RUTAS[d.id] = {
     id: d.id, propia: true, portada: 'u-portada', titulo: d.nombre, juego: d.nombre, ciudad: d.destino, pais: d.pais, fecha: null, fechaTexto: 'Cuando queráis',
     inicio: '10:00', fin: '20:00', finExpres: '20:00', nota: 'Añadid las paradas que queráis con el botón de abajo', centro: d.centro, zoom: d.zoom,
@@ -3797,9 +3800,34 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     'Francia': '<rect width="10" height="20" fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ef4135"/>',
     'Italia': '<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce2b37"/>',
     'Suiza': '<rect width="30" height="20" fill="#da291c"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/>',
+    'Portugal': '<rect width="12" height="20" fill="#006600"/><rect x="12" width="18" height="20" fill="#ff0000"/><circle cx="12" cy="10" r="3.4" fill="#ffcc00"/>',
+    'Alemania': '<rect width="30" height="7" fill="#000"/><rect y="7" width="30" height="6.7" fill="#dd0000"/><rect y="13.4" width="30" height="6.6" fill="#ffce00"/>',
+    'Países Bajos': '<rect width="30" height="7" fill="#ae1c28"/><rect y="7" width="30" height="6.7" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#21468b"/>',
+    'Bélgica': '<rect width="10" height="20" fill="#000"/><rect x="10" width="10" height="20" fill="#fae042"/><rect x="20" width="10" height="20" fill="#ed2939"/>',
+    'Austria': '<rect width="30" height="7" fill="#ed2939"/><rect y="7" width="30" height="6.7" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#ed2939"/>',
+    'Irlanda': '<rect width="10" height="20" fill="#169b62"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ff883e"/>',
+    'Polonia': '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#dc143c"/>',
+    'Hungría': '<rect width="30" height="7" fill="#ce2939"/><rect y="7" width="30" height="6.7" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#477050"/>',
+    'Grecia': '<rect width="30" height="20" fill="#0d5eaf"/><path d="M0 4.4h30M0 11.1h30M0 17.8h30" stroke="#fff" stroke-width="2.2"/><rect width="11" height="11" fill="#0d5eaf"/><path d="M5.5 0v11M0 5.5h11" stroke="#fff" stroke-width="2.2"/>',
+    'Japón': '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>',
+    'Suecia': '<rect width="30" height="20" fill="#006aa7"/><rect x="9" width="4" height="20" fill="#fecc00"/><rect y="8" width="30" height="4" fill="#fecc00"/>',
+    'Noruega': '<rect width="30" height="20" fill="#ba0c2f"/><rect x="8" width="6" height="20" fill="#fff"/><rect y="7" width="30" height="6" fill="#fff"/><rect x="9.5" width="3" height="20" fill="#00205b"/><rect y="8.5" width="30" height="3" fill="#00205b"/>',
+    'Dinamarca': '<rect width="30" height="20" fill="#c8102e"/><rect x="9" width="3.5" height="20" fill="#fff"/><rect y="8.2" width="30" height="3.6" fill="#fff"/>',
+    'Estados Unidos': '<rect width="30" height="20" fill="#fff"/><path d="M0 1.5h30M0 4.6h30M0 7.7h30M0 10.8h30M0 13.9h30M0 17h30M0 19.2h30" stroke="#b22234" stroke-width="1.6"/><rect width="13" height="10.8" fill="#3c3b6e"/>',
+    'Marruecos': '<rect width="30" height="20" fill="#c1272d"/><path d="M15 5.5l1.7 5.2-4.4-3.2h5.4l-4.4 3.2z" fill="none" stroke="#006233" stroke-width=".9"/>',
+    'Chequia': '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#d7141a"/><path d="M0 0l15 10L0 20z" fill="#11457e"/>',
     'Reino Unido': '<rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="3.6"/>'
   };
-  var banderita = function (p) { return BANDERITA[p] ? '<svg class="banderita" viewBox="0 0 30 20" aria-hidden="true">' + BANDERITA[p] + '</svg>' : ''; };
+  /* Si no hay dibujo propio, se usa la bandera emoji del código de país que devolvió la búsqueda */
+  var emojiBandera = function (cc) {
+    cc = String(cc || '').toUpperCase();
+    return /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(0x1F1E6 + cc.charCodeAt(0) - 65, 0x1F1E6 + cc.charCodeAt(1) - 65) : '';
+  };
+  var banderita = function (p) {
+    if (BANDERITA[p]) return '<svg class="banderita" viewBox="0 0 30 20" aria-hidden="true">' + BANDERITA[p] + '</svg>';
+    var e = emojiBandera(CODIGOS[p]);
+    return e ? '<span class="banderita-e" aria-hidden="true">' + e + '</span>' : '';
+  };
   function tarjetas() {
     var toca = CATALOGO.filter(function (r) { return estadoRuta(r).k === 'hoy'; })[0] || CATALOGO.filter(function (r) { return estadoRuta(r).k === 'pronto'; })[0];
     $('#rutas-hoy').textContent = 'Elegid la ruta · hoy es ' + new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -3832,7 +3860,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   function guardarPropias() { try { localStorage.setItem('miruta:propias', JSON.stringify(PROPIAS)); } catch (e) { /* sin almacenamiento */ } }
   function formCrear(ver, id) {
     var f = $('#form-crear'), d = id ? PROPIAS.filter(function (x) { return x.id === id; })[0] : null;
-    crear.id = d ? d.id : null; crear.sel = d ? { destino: d.destino, centro: d.centro, zoom: d.zoom } : null; crear.res = [];
+    crear.id = d ? d.id : null; crear.sel = d ? { destino: d.destino, centro: d.centro, zoom: d.zoom, cc: d.cc, paisRef: d.pais } : null; crear.res = [];
     f.hidden = !ver; $('#b-crear').setAttribute('aria-expanded', String(ver)); $('#b-crear').hidden = ver;
     if (!ver) return;
     $('#crear-t').textContent = d ? 'Editar la ruta' : 'Nueva ruta';
@@ -3859,7 +3887,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
         clearTimeout(limite);
         crear.res = (js || []).map(function (r) {
           var partes = String(r.display_name || '').split(', ');
-          return { destino: r.name || partes[0] || q, detalle: partes.slice(1, 3).join(', '), pais: (r.address || {}).country || partes[partes.length - 1] || '',
+          return { destino: r.name || partes[0] || q, detalle: partes.slice(1, 3).join(', '), pais: (r.address || {}).country || partes[partes.length - 1] || '', cc: (r.address || {}).country_code || '',
             centro: [+(+r.lat).toFixed(5), +(+r.lon).toFixed(5)], zoom: r.boundingbox ? zoomDe(r.boundingbox) : 12 };
         }).filter(function (x) { return isFinite(x.centro[0]) && isFinite(x.centro[1]); });
         res.innerHTML = crear.res.length ? crear.res.map(function (x, i) {
@@ -3870,7 +3898,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
   function elegirDestino(i) {
     var x = crear.res[i];
     if (!x) return;
-    crear.sel = { destino: x.destino, centro: x.centro, zoom: x.zoom };
+    crear.sel = { destino: x.destino, centro: x.centro, zoom: x.zoom, cc: x.cc, paisRef: x.pais };
     $('#crear-donde span').textContent = x.destino + (x.detalle ? ', ' + x.detalle : '');
     if (x.pais) $('#crear-pais').value = x.pais;
     if (!$('#crear-nombre').value.trim()) $('#crear-nombre').value = ('Ruta por ' + x.destino).slice(0, 40);
@@ -3882,7 +3910,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
     if (conocido) pais = conocido;
     if (!nombre || !pais) return;
     if (!crear.sel) { $('#crear-res').innerHTML = '<p class="busca-vacio">Buscad el destino y elegidlo en la lista.</p>'; return; }
-    var d = { id: crear.id || 'u-' + Date.now().toString(36), nombre: nombre, pais: pais, destino: crear.sel.destino, centro: crear.sel.centro, zoom: crear.sel.zoom };
+    var d = { id: crear.id || 'u-' + Date.now().toString(36), nombre: nombre, pais: pais, destino: crear.sel.destino, centro: crear.sel.centro, zoom: crear.sel.zoom, cc: pais === crear.sel.paisRef ? crear.sel.cc || '' : '' };
     var i = PROPIAS.map(function (x) { return x.id; }).indexOf(d.id);
     if (i < 0) PROPIAS.push(d); else PROPIAS[i] = d;
     guardarPropias();
