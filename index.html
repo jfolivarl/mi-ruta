@@ -4038,6 +4038,12 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       case 'borrar-historial': guardarHistorial(null); pintarSitios([], ''); break;
       case 'entrar':
         if (d.abrir) { t.classList.add('abriendo'); t.textContent = 'Abriendo…'; }
+        else {
+          /* «Entrar» lleva siempre al mapa: se cierra cualquier ventana y se limpia el # que haya quedado en la dirección */
+          if (/^#(nivel-|logros|resumen|nueva)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+          cerrarHoja();
+          try { sessionStorage.removeItem('miruta:abrir'); } catch (e) { /* sin almacenamiento */ }
+        }
         if (id && id !== RUTA.id && RUTAS[id]) {
           try { localStorage.setItem('miruta:activa', id); sessionStorage.setItem('miruta:entrar', '1'); if (d.abrir) sessionStorage.setItem('miruta:abrir', d.abrir); } catch (e) { /* sin almacenamiento */ }
           if (d.abrir) setTimeout(function () { location.reload(); }, 150); /* deja pintar el «Abriendo…» antes de recargar */
