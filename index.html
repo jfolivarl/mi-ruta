@@ -3632,8 +3632,7 @@ if (RUTA.rangos) RANGOS = RUTA.rangos;
       var e = estadoRuta(r), es = toca && toca.id === r.id;
       var boton = r.lista
         ? '<button type="button" class="pill activa grande" data-a="entrar" data-id="' + r.id + '">' + ico('bandera') + (r.id === RUTA.id && J.empezado ? 'Continuar' : 'Entrar') + '</button>' +
-          (empezada(r.id) ? '<button type="button" class="pill" data-a="entrar" data-abrir="resumen" data-id="' + r.id + '">' + ico('bandera') + 'Ver resumen</button>' +
-            '<button type="button" class="redondo dorado" data-a="entrar" data-abrir="logros" data-id="' + r.id + '" aria-label="Trofeos y álbum de ' + esc(r.nombre) + '">' + ico('trofeo') + '</button>' +
+          (empezada(r.id) ? '<button type="button" class="pill" data-a="entrar" data-abrir="logros" data-id="' + r.id + '">' + ico('trofeo') + 'Ver resumen</button>' +
             '<button type="button" class="pill peligro" data-a="reiniciar-partida" data-id="' + r.id + '">' + ico('reiniciar') + (confirmarPartida === r.id ? 'Pulsa otra vez para empezar de cero' : 'Reiniciar partida') + '</button>' : '')
         : '<button type="button" class="pill grande" disabled>' + ico('reloj-arena') + 'Próximamente</button>';
       return '<article class="tarjeta' + (es ? ' toca' : '') + (r.lista ? '' : ' pronto') + '">' +
